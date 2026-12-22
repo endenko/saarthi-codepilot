@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Saarthi CodePilot — AI Debugging &amp; Optimization Studio | Karya Saarthi</title>
+  <meta name="description" content="AI-powered real-time debugging, logic error detection, code optimization, and security secret scanning studio by Karya Saarthi." />
+  <meta name="theme-color" content="#0B1F3A" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Saarthi CodePilot — AI Debugging &amp; Optimization Studio" />
+  <meta property="og:description" content="Debug logic errors, optimize O(n²) loops, redact leaked secrets, and preview VS Code &amp; Chrome extensions live." />
+  <meta property="og:image" content="https://saarthi-codepilot.vercel.app/assets/brand-logo.png" />
+  <meta name="twitter:card" content="summary" />
   <link rel="icon" type="image/png" href="/assets/brand-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -202,6 +209,7 @@
             <div class="editor-quick-actions">
               <button type="button" class="btn btn-subtle btn-sm" id="format-code-btn">Format</button>
               <button type="button" class="btn btn-subtle btn-sm" id="reset-preset-btn">Reset</button>
+              <button type="button" class="btn btn-subtle btn-sm" id="share-snippet-btn">Share Link</button>
               <button type="button" class="btn btn-subtle btn-sm" id="download-code-btn">Download</button>
             </div>
           </div>
@@ -287,6 +295,7 @@
                 </div>
                 <div class="result-actions">
                   <button type="button" class="btn btn-subtle btn-sm" id="copy-code-btn">Copy</button>
+                  <button type="button" class="btn btn-subtle btn-sm" id="export-report-btn">Export .md</button>
                   <button type="button" class="btn btn-subtle btn-sm" id="download-fixed-btn">Save File</button>
                   <button type="button" class="btn btn-ghost btn-sm is-hidden" id="undo-fix-btn">Undo Fix</button>
                   <button type="button" class="btn btn-teal-outline btn-sm" id="apply-code-btn">Apply Fix</button>

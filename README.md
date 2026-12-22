@@ -2,9 +2,10 @@
   <img src="web-studio/assets/brand-logo.png" alt="Karya Saarthi — Saarthi CodePilot" width="110" />
   <h1>Saarthi CodePilot</h1>
   <p><strong>AI-Powered Real-Time Debugging, Code Optimisation &amp; Developer Studio by Karya Saarthi</strong></p>
-  <p>Maintained by <a href="https://github.com/Endenko"><strong>Endenko</strong></a></p>
+  <p>Maintained by <a href="https://github.com/Endenko"><strong>Endenko</strong></a> · Live Demo: <a href="https://saarthi-codepilot.vercel.app"><strong>saarthi-codepilot.vercel.app</strong></a></p>
 
   <p>
+    <a href="https://saarthi-codepilot.vercel.app"><img src="https://img.shields.io/badge/Live-Vercel%20Production-000000?style=flat-square&logo=vercel" alt="Live on Vercel" /></a>
     <img src="https://img.shields.io/badge/Platform-Web%20Studio%20%7C%20VS%20Code%20%7C%20Chrome%20MV3-0D9488?style=flat-square" alt="Platform" />
     <img src="https://img.shields.io/badge/AI-Groq%20Llama--3%20%E2%86%92%20Gemini%20Fallback-0B1F3A?style=flat-square" alt="AI" />
     <img src="https://img.shields.io/badge/Database-Firebase%20Firestore%20%7C%20Supabase-F59E0B?style=flat-square" alt="Database" />

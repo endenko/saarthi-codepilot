@@ -305,6 +305,7 @@
     closeShortcutsBtn: document.getElementById('close-shortcuts-btn'),
     formatCodeBtn: document.getElementById('format-code-btn'),
     resetPresetBtn: document.getElementById('reset-preset-btn'),
+    shareSnippetBtn: document.getElementById('share-snippet-btn'),
     downloadCodeBtn: document.getElementById('download-code-btn'),
     errorInput: document.getElementById('error-input'),
     analyzeBtn: document.getElementById('analyze-btn'),
@@ -330,6 +331,7 @@
     telemetryLatency: document.getElementById('telemetry-latency'),
     telemetryRedacted: document.getElementById('telemetry-redacted'),
     copyCodeBtn: document.getElementById('copy-code-btn'),
+    exportReportBtn: document.getElementById('export-report-btn'),
     downloadFixedBtn: document.getElementById('download-fixed-btn'),
     undoFixBtn: document.getElementById('undo-fix-btn'),
     applyCodeBtn: document.getElementById('apply-code-btn'),
@@ -1190,6 +1192,125 @@
     showToast(`Downloaded saarthi-snippet.${ext}`);
   });
 
+  function encodeSharePayload(payload) {
+    const json = JSON.stringify(payload);
+    const bytes = new TextEncoder().encode(json);
+    let binary = '';
+    bytes.forEach((b) => { binary += String.fromCharCode(b); });
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function decodeSharePayload(encoded) {
+    const pad = encoded.length % 4 === 0 ? '' : '='.repeat(4 - (encoded.length % 4));
+    const b64 = encoded.replace(/-/g, '+').replace(/_/g, '/') + pad;
+    const binary = atob(b64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  async function shareCurrentSnippet() {
+    try {
+      const encoded = encodeSharePayload({
+        l: els.languageSelect.value,
+        m: state.mode,
+        c: els.codeInput.value,
+        e: els.errorInput.value,
+      });
+      const shareUrl = `${window.location.origin}${window.location.pathname}#s=${encoded}`;
+      window.history.replaceState(null, '', `#s=${encoded}`);
+      await navigator.clipboard.writeText(shareUrl);
+      showToast('Shareable snippet link copied to clipboard');
+    } catch {
+      showToast('Updated URL with shareable snippet');
+    }
+  }
+
+  function tryLoadSharedSnippetFromHash() {
+    const hash = window.location.hash || '';
+    if (!hash.startsWith('#s=')) return false;
+    try {
+      const data = decodeSharePayload(hash.slice(3));
+      if (!data || typeof data.c !== 'string') return false;
+      if (data.l && els.languageSelect.querySelector(`option[value="${data.l}"]`)) {
+        els.languageSelect.value = data.l;
+      }
+      if (data.m && ['debug', 'optimize', 'diagnostics'].includes(data.m)) {
+        setMode(data.m);
+      }
+      els.codeInput.value = data.c;
+      els.errorInput.value = typeof data.e === 'string' ? data.e : '';
+      if (els.editorFilename) {
+        els.editorFilename.textContent = `shared.${getFileExtension(els.languageSelect.value)}`;
+      }
+      renderRealtimeDiagnostics();
+      showToast('Loaded shared code snippet from link');
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  if (els.shareSnippetBtn) {
+    els.shareSnippetBtn.addEventListener('click', () => void shareCurrentSnippet());
+  }
+
+  // IDE Tab / Shift+Tab indentation in code editor
+  els.codeInput.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    e.preventDefault();
+    const start = els.codeInput.selectionStart;
+    const end = els.codeInput.selectionEnd;
+    const val = els.codeInput.value;
+    if (e.shiftKey) {
+      const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+      if (val.slice(lineStart, lineStart + 2) === '  ') {
+        els.codeInput.value = val.slice(0, lineStart) + val.slice(lineStart + 2);
+        els.codeInput.selectionStart = Math.max(lineStart, start - 2);
+        els.codeInput.selectionEnd = Math.max(lineStart, end - 2);
+        renderRealtimeDiagnostics();
+      }
+    } else {
+      els.codeInput.value = val.slice(0, start) + '  ' + val.slice(end);
+      els.codeInput.selectionStart = els.codeInput.selectionEnd = start + 2;
+      renderRealtimeDiagnostics();
+    }
+  });
+
+  if (els.exportReportBtn) {
+    els.exportReportBtn.addEventListener('click', () => {
+      if (!state.lastFixedCode) return;
+      const lang = els.languageSelect.value;
+      const md = [
+        '# Saarthi CodePilot — AI Debug Report',
+        '',
+        `- **Language:** \`${lang}\``,
+        `- **Mode:** \`${state.mode}\``,
+        `- **Error Type:** \`${els.metaErrorType?.textContent || 'LogicError'}\``,
+        `- **Telemetry:** ${els.telemetryProvider?.textContent || ''} · ${els.telemetryLatency?.textContent || ''}`,
+        '',
+        '## Root Cause Explanation',
+        els.resultExplanation?.textContent || '',
+        '',
+        '## Original Code',
+        '```' + lang,
+        state.lastOriginalCode || '',
+        '```',
+        '',
+        '## Fixed Code',
+        '```' + lang,
+        state.lastFixedCode || '',
+        '```',
+        '',
+        '## Best Practice',
+        els.resultBestPractice?.textContent || '',
+        '',
+      ].join('\n');
+      downloadTextFile('saarthi-debug-report.md', md);
+      showToast('Exported saarthi-debug-report.md');
+    });
+  }
+
   els.downloadFixedBtn.addEventListener('click', () => {
     if (!state.lastFixedCode) return;
     const ext = getFileExtension(els.languageSelect.value);
@@ -1319,6 +1440,8 @@
       { group: 'Actions', title: 'Run Code Optimiser', tag: 'Ctrl+Shift+O', run: () => { switchView('studio'); setMode('optimize'); void runCodeAnalysis(); } },
       { group: 'Actions', title: 'Toggle Frosted Glass Surface', tag: state.surface === 'glass' ? 'Glass → Crisp' : 'Crisp → Glass', run: () => applySurface(state.surface === 'glass' ? 'crisp' : 'glass', true) },
       { group: 'Actions', title: 'Format Editor Code', tag: 'Utility', run: () => els.formatCodeBtn?.click() },
+      { group: 'Actions', title: 'Copy Shareable Snippet Link', tag: 'Share', run: () => void shareCurrentSnippet() },
+      { group: 'Actions', title: 'Export AI Debug Report (.md)', tag: 'Markdown', run: () => els.exportReportBtn?.click() },
       { group: 'Actions', title: 'Sign in with Karya Saarthi', tag: 'Unlimited', run: () => openAuthModal('signup') },
       { group: 'Actions', title: 'Send Developer Feedback', tag: 'Feedback', run: () => els.openFeedbackBtn?.click() },
       { group: 'Views', title: 'IDE Studio Workbench', tag: 'View', run: () => switchView('studio') },
@@ -1734,7 +1857,9 @@
   applyBackground(state.bg, false);
   applySurface(state.surface, false);
   applyFontSize(state.editorFontSize, false);
-  loadPreset('js-offbyone');
+  if (!tryLoadSharedSnippetFromHash()) {
+    loadPreset('js-offbyone');
+  }
   runOfflineSecretScanner();
   updateAuthUI();
   void loadDashboardOverview();

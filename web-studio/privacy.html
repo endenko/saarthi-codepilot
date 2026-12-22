@@ -21,14 +21,14 @@
       </div>
     </div>
     <div class="topbar-actions">
-      <a href="/" class="btn btn-teal-outline" style="text-decoration:none;">Back to IDE Studio</a>
+      <a href="/" class="btn btn-teal-outline link-btn">Back to IDE Studio</a>
     </div>
   </header>
 
-  <main class="workspace" style="max-width:860px;">
-    <article class="pane" style="padding:1.75rem 2rem;">
-      <h2 class="section-title" style="margin-bottom:0.35rem;">Saarthi CodePilot Privacy Policy</h2>
-      <p class="section-lead" style="margin-bottom:1.5rem;">
+  <main class="workspace privacy-workspace">
+    <article class="pane privacy-article">
+      <h2 class="section-title privacy-title">Saarthi CodePilot Privacy Policy</h2>
+      <p class="section-lead privacy-lead">
         Effective Date: December 21, 2026 · Published by <strong>Karya Saarthi</strong> (<code>karyasaarthi.com</code>)
       </p>
 
@@ -41,7 +41,7 @@
       </p>
 
       <h3>2. Data We Collect</h3>
-      <ul class="feature-checklist" style="margin-bottom:1rem;">
+      <ul class="feature-checklist privacy-list">
         <li><strong>Code &amp; Error Context:</strong> Only the active code selection or cursor context and error message you explicitly submit via <em>Explain &amp; Fix</em>, <em>Optimize Code</em>, or <em>Ask Saarthi</em>.</li>
         <li><strong>Account &amp; CRM Signup Information (Optional):</strong> When you sign in with Karya Saarthi to unlock unlimited daily fixes, we collect your Name, Email, and Phone number to create your account and sync your developer lead in Karya Saarthi CRM (<code>Source = Saarthi CodePilot</code>).</li>
         <li><strong>Rate-Limiting Fingerprint:</strong> For non-logged-in free-tier usage (3 fixes/day), we store a one-way SHA-256 hash of your client identifier in Redis with automatic 24-hour expiration.</li>
@@ -66,7 +66,7 @@
       </p>
 
       <h3>5. Subprocessors</h3>
-      <ul class="feature-checklist" style="margin-bottom:1rem;">
+      <ul class="feature-checklist privacy-list">
         <li><strong>Groq &amp; Google Gemini APIs:</strong> Real-time code debugging and optimization inference.</li>
         <li><strong>Google Firebase (Cloud Firestore) / Supabase:</strong> Encrypted storage for accounts, logs, CRM sync state, and feedback.</li>
         <li><strong>Sentry:</strong> Error and crash monitoring with authorization headers and secrets stripped.</li>

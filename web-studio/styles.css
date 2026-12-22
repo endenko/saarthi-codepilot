@@ -1655,6 +1655,14 @@ body {
   box-shadow: 0 4px 14px rgba(20, 184, 166, 0.3);
 }
 
+/* Strict-CSP Privacy Page Layout */
+.link-btn { text-decoration: none; }
+.privacy-workspace { max-width: 860px; }
+.privacy-article { padding: 1.75rem 2rem; }
+.privacy-title { margin-bottom: 0.35rem; }
+.privacy-lead { margin-bottom: 1.5rem; }
+.privacy-list { margin-bottom: 1rem; color: var(--ink-300); }
+
 @media (max-width: 1024px) {
   .workbench-grid, .extensions-grid, .tools-grid { grid-template-columns: 1fr; }
   .metrics-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
