@@ -2,6 +2,13 @@
   "name": "saarthi-codepilot-monorepo",
   "version": "0.2.0",
   "private": true,
+  "author": "Endenko <endergaming134@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Endenko/saarthi-codepilot.git"
+  },
+  "homepage": "https://github.com/Endenko/saarthi-codepilot#readme",
   "description": "Saarthi CodePilot by Karya Saarthi — AI debugging & optimization assistant for VS Code, Chrome Web IDEs, and Web Studio with Firebase Firestore",
   "scripts": {
     "dev:backend": "npm --prefix backend-api run dev",

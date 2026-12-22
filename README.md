@@ -2,6 +2,7 @@
   <img src="web-studio/assets/brand-logo.png" alt="Karya Saarthi — Saarthi CodePilot" width="110" />
   <h1>Saarthi CodePilot</h1>
   <p><strong>AI-Powered Real-Time Debugging, Code Optimisation &amp; Developer Studio by Karya Saarthi</strong></p>
+  <p>Maintained by <a href="https://github.com/Endenko"><strong>Endenko</strong></a></p>
 
   <p>
     <img src="https://img.shields.io/badge/Platform-Web%20Studio%20%7C%20VS%20Code%20%7C%20Chrome%20MV3-0D9488?style=flat-square" alt="Platform" />
@@ -84,9 +85,11 @@ flowchart LR
 
 ## Quick Start
 
-### 1. Install Dependencies
+### 1. Clone &amp; Install Dependencies
 
 ```bash
+git clone https://github.com/Endenko/saarthi-codepilot.git
+cd saarthi-codepilot
 npm --prefix backend-api install
 npm --prefix frontend-vscode install
 ```
@@ -178,4 +181,4 @@ Runs TypeScript typecheck, production builds, and all unit/integration tests acr
 
 ## License
 
-MIT © Karya Saarthi
+MIT © Karya Saarthi · Maintained by [Endenko](https://github.com/Endenko)
