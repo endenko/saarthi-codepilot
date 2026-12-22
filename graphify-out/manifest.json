@@ -1,0 +1,584 @@
+{
+  ".serena/project.yml": {
+    "mtime": 1797834534.3541727,
+    "seen": 1797835085.609344,
+    "ast_hash": "4892526fb5ece88ec233bc9844ef6069",
+    "semantic_hash": "4892526fb5ece88ec233bc9844ef6069"
+  },
+  "backend-api/package.json": {
+    "mtime": 1797844259.5932014,
+    "seen": 1797844869.6123095,
+    "ast_hash": "92a62c143a4364466633406449e0a00f",
+    "semantic_hash": "92a62c143a4364466633406449e0a00f"
+  },
+  "backend-api/src/app.ts": {
+    "mtime": 1797844306.5828047,
+    "seen": 1797844869.6123126,
+    "ast_hash": "c4c313eeba4b5a07c786b925f9dd6c27",
+    "semantic_hash": "c4c313eeba4b5a07c786b925f9dd6c27"
+  },
+  "backend-api/src/config/env.ts": {
+    "mtime": 1797844305.8252575,
+    "seen": 1797844869.6123147,
+    "ast_hash": "fc0ef7d7a0fb91a4bcf7e6f2d072f1bf",
+    "semantic_hash": "fc0ef7d7a0fb91a4bcf7e6f2d072f1bf"
+  },
+  "backend-api/src/db/repositories.ts": {
+    "mtime": 1797844306.1604686,
+    "seen": 1797844869.61232,
+    "ast_hash": "62542c5c3effdcd13d578474802bde0e",
+    "semantic_hash": "62542c5c3effdcd13d578474802bde0e"
+  },
+  "backend-api/src/db/supabaseClient.ts": {
+    "mtime": 1797833631.1398242,
+    "seen": 1797835085.6093569,
+    "ast_hash": "08eed1d6556aff31a6b526246ec49e3e",
+    "semantic_hash": "08eed1d6556aff31a6b526246ec49e3e"
+  },
+  "backend-api/src/index.ts": {
+    "mtime": 1797833723.7975633,
+    "seen": 1797835085.609358,
+    "ast_hash": "98543b137f0b5437bb7da73f81b664f7",
+    "semantic_hash": "98543b137f0b5437bb7da73f81b664f7"
+  },
+  "backend-api/src/middleware/auth.ts": {
+    "mtime": 1797833722.9883292,
+    "seen": 1797835085.6093593,
+    "ast_hash": "2fb745436ab81d61465356e0b4be4e3e",
+    "semantic_hash": "2fb745436ab81d61465356e0b4be4e3e"
+  },
+  "backend-api/src/middleware/rateLimiter.ts": {
+    "mtime": 1797833723.1109767,
+    "seen": 1797835085.6093605,
+    "ast_hash": "2f5b719c28caa46feb73c02406f58b47",
+    "semantic_hash": "2f5b719c28caa46feb73c02406f58b47"
+  },
+  "backend-api/src/middleware/security.ts": {
+    "mtime": 1797844306.3508935,
+    "seen": 1797844869.6123288,
+    "ast_hash": "501d6b5f7158ceca6fa5b5017d598fc7",
+    "semantic_hash": "501d6b5f7158ceca6fa5b5017d598fc7"
+  },
+  "backend-api/src/routes/authRoutes.ts": {
+    "mtime": 1797833723.3349588,
+    "seen": 1797835085.6093626,
+    "ast_hash": "2abd129c00dd2ca0c1a2ff492cfe4324",
+    "semantic_hash": "2abd129c00dd2ca0c1a2ff492cfe4324"
+  },
+  "backend-api/src/routes/codeRoutes.ts": {
+    "mtime": 1797833723.454717,
+    "seen": 1797835085.6093643,
+    "ast_hash": "c9755535693a2815bbf28281132122ee",
+    "semantic_hash": "c9755535693a2815bbf28281132122ee"
+  },
+  "backend-api/src/routes/webhookRoutes.ts": {
+    "mtime": 1797833723.5748851,
+    "seen": 1797835085.6093652,
+    "ast_hash": "008ebb1ff11313c7abf5bd64066a254a",
+    "semantic_hash": "008ebb1ff11313c7abf5bd64066a254a"
+  },
+  "backend-api/src/services/ai/aiOrchestrator.ts": {
+    "mtime": 1797835308.1795533,
+    "seen": 1797836232.0336862,
+    "ast_hash": "b1399953cdde195db66362051d3a45a4",
+    "semantic_hash": "b1399953cdde195db66362051d3a45a4"
+  },
+  "backend-api/src/services/ai/prompts.ts": {
+    "mtime": 1797833677.6574938,
+    "seen": 1797835085.6093674,
+    "ast_hash": "79d97f6856c8dd365ba8e019a92519ce",
+    "semantic_hash": "79d97f6856c8dd365ba8e019a92519ce"
+  },
+  "backend-api/src/services/ai/providers.ts": {
+    "mtime": 1797833677.755602,
+    "seen": 1797835085.6093686,
+    "ast_hash": "b23f20df74f3b4f4bc768c19242fc797",
+    "semantic_hash": "b23f20df74f3b4f4bc768c19242fc797"
+  },
+  "backend-api/src/services/auth/jwtService.ts": {
+    "mtime": 1797833677.5575116,
+    "seen": 1797835085.6093695,
+    "ast_hash": "5b03ed8e6ca1672ee6d5561acd4eae85",
+    "semantic_hash": "5b03ed8e6ca1672ee6d5561acd4eae85"
+  },
+  "backend-api/src/services/auth/passwordService.ts": {
+    "mtime": 1797833677.458775,
+    "seen": 1797835085.609371,
+    "ast_hash": "dbf8b7de9a9cc875a37282dd089e684d",
+    "semantic_hash": "dbf8b7de9a9cc875a37282dd089e684d"
+  },
+  "backend-api/src/services/cache/redisClient.ts": {
+    "mtime": 1797834291.8250694,
+    "seen": 1797835085.6093721,
+    "ast_hash": "8b359c5e1792b427ae5d514eb23da0ed",
+    "semantic_hash": "8b359c5e1792b427ae5d514eb23da0ed"
+  },
+  "backend-api/src/services/crm/crmService.ts": {
+    "mtime": 1797833678.0267353,
+    "seen": 1797835085.609373,
+    "ast_hash": "e8dfc59c070317d9f71d6271656967e3",
+    "semantic_hash": "e8dfc59c070317d9f71d6271656967e3"
+  },
+  "backend-api/src/types/contracts.ts": {
+    "mtime": 1797844306.0338323,
+    "seen": 1797844869.6123526,
+    "ast_hash": "b01651dffd785b1048c66a00a48996ab",
+    "semantic_hash": "b01651dffd785b1048c66a00a48996ab"
+  },
+  "backend-api/src/types/express.d.ts": {
+    "mtime": 1797833722.8955896,
+    "seen": 1797835085.6093757,
+    "ast_hash": "1f220c1248560e85e126e9f58253b526",
+    "semantic_hash": "1f220c1248560e85e126e9f58253b526"
+  },
+  "backend-api/src/utils/errors.ts": {
+    "mtime": 1797833630.8703878,
+    "seen": 1797835085.609377,
+    "ast_hash": "6f5724a6bea400205b509fc28cccd35a",
+    "semantic_hash": "6f5724a6bea400205b509fc28cccd35a"
+  },
+  "backend-api/src/utils/logger.ts": {
+    "mtime": 1797833630.9592094,
+    "seen": 1797835085.6093783,
+    "ast_hash": "74bafcc6fca2cc7d27cd544f87cf52b3",
+    "semantic_hash": "74bafcc6fca2cc7d27cd544f87cf52b3"
+  },
+  "backend-api/src/utils/sanitizer.ts": {
+    "mtime": 1797833631.0404198,
+    "seen": 1797835085.6093795,
+    "ast_hash": "a181c3edc7c26de5efd9d2ace7917601",
+    "semantic_hash": "a181c3edc7c26de5efd9d2ace7917601"
+  },
+  "backend-api/supabase/migrations/001_initial_schema.sql": {
+    "mtime": 1797833630.5828605,
+    "seen": 1797835085.6093807,
+    "ast_hash": "675679db934e8abccc2b9aa25591ed2c",
+    "semantic_hash": "675679db934e8abccc2b9aa25591ed2c"
+  },
+  "backend-api/tests/integration/api.test.ts": {
+    "mtime": 1797833831.3207152,
+    "seen": 1797835085.609382,
+    "ast_hash": "efc6531b021c8f879472ea61b72c961a",
+    "semantic_hash": "efc6531b021c8f879472ea61b72c961a"
+  },
+  "backend-api/tests/unit/aiOrchestrator.test.ts": {
+    "mtime": 1797833831.1964226,
+    "seen": 1797835085.6093829,
+    "ast_hash": "b3d22be59a84448094de3d637697dfa9",
+    "semantic_hash": "b3d22be59a84448094de3d637697dfa9"
+  },
+  "backend-api/tests/unit/sanitizer.test.ts": {
+    "mtime": 1797833831.075104,
+    "seen": 1797835085.6093843,
+    "ast_hash": "d4f03036aae5973882e10abc3f7951e7",
+    "semantic_hash": "d4f03036aae5973882e10abc3f7951e7"
+  },
+  "backend-api/tsconfig.json": {
+    "mtime": 1797833527.6252987,
+    "seen": 1797835085.6093853,
+    "ast_hash": "f4c860005b9deaf338830b1b88a8fe28",
+    "semantic_hash": "f4c860005b9deaf338830b1b88a8fe28"
+  },
+  "frontend-vscode/package.json": {
+    "mtime": 1797844494.8902042,
+    "seen": 1797844869.61239,
+    "ast_hash": "f9aa8759455e286e0af36cce25f24c00",
+    "semantic_hash": "f9aa8759455e286e0af36cce25f24c00"
+  },
+  "frontend-vscode/src/extension.ts": {
+    "mtime": 1797844368.9678004,
+    "seen": 1797844869.6123915,
+    "ast_hash": "b6261db76c6c7b6f8504055aef4624ff",
+    "semantic_hash": "b6261db76c6c7b6f8504055aef4624ff"
+  },
+  "frontend-vscode/src/types/api.ts": {
+    "mtime": 1797833541.719301,
+    "seen": 1797835085.6093888,
+    "ast_hash": "09d826afba5889249462b8c942d51ad7",
+    "semantic_hash": "09d826afba5889249462b8c942d51ad7"
+  },
+  "frontend-vscode/tsconfig.json": {
+    "mtime": 1797833527.8185935,
+    "seen": 1797835085.60939,
+    "ast_hash": "5f2cf40e136fa7a9ff90e6be1221760f",
+    "semantic_hash": "5f2cf40e136fa7a9ff90e6be1221760f"
+  },
+  "package.json": {
+    "mtime": 1797835581.8740332,
+    "seen": 1797836232.0337553,
+    "ast_hash": "ab3e685679a21aaae1a3c9e026e60090",
+    "semantic_hash": "ab3e685679a21aaae1a3c9e026e60090"
+  },
+  "README.md": {
+    "mtime": 1797844543.0668645,
+    "seen": 1797844869.6124194,
+    "ast_hash": "f1cdbb22b7fb0eb380f316cbbc461ced",
+    "semantic_hash": "f1cdbb22b7fb0eb380f316cbbc461ced"
+  },
+  "docs/obsidian/00-Home.md": {
+    "mtime": 1797844542.9450238,
+    "seen": 1797844869.6124208,
+    "ast_hash": "d431217367bdb8a0a616a0c7a095cb7f",
+    "semantic_hash": "d431217367bdb8a0a616a0c7a095cb7f"
+  },
+  "docs/obsidian/01-Architecture.md": {
+    "mtime": 1797833765.6197217,
+    "seen": 1797835085.6093946,
+    "ast_hash": "8fb3381bfb88abe47f0ae6f5405d6d58",
+    "semantic_hash": "8fb3381bfb88abe47f0ae6f5405d6d58"
+  },
+  "docs/obsidian/02-API-Contract.md": {
+    "mtime": 1797833765.761894,
+    "seen": 1797835085.6093962,
+    "ast_hash": "ba4987cb691f532d93ba5d1a52994c48",
+    "semantic_hash": "ba4987cb691f532d93ba5d1a52994c48"
+  },
+  "docs/obsidian/03-Database-Schema.md": {
+    "mtime": 1797833765.8940935,
+    "seen": 1797835085.6093974,
+    "ast_hash": "392b70b8928d94791a666b8aa4e460d1",
+    "semantic_hash": "392b70b8928d94791a666b8aa4e460d1"
+  },
+  "docs/obsidian/04-CRM-Sync-Workflow.md": {
+    "mtime": 1797833766.0071094,
+    "seen": 1797835085.6093986,
+    "ast_hash": "c13f1e79ef9b42991974fdbdcc5c11f5",
+    "semantic_hash": "c13f1e79ef9b42991974fdbdcc5c11f5"
+  },
+  "docs/obsidian/Phases/Phase-1-Setup.md": {
+    "mtime": 1797833766.0899687,
+    "seen": 1797835085.6093998,
+    "ast_hash": "78c0288f02f5cbdfda097db637859bbe",
+    "semantic_hash": "78c0288f02f5cbdfda097db637859bbe"
+  },
+  "docs/obsidian/Phases/Phase-2-Backend.md": {
+    "mtime": 1797833766.1883824,
+    "seen": 1797835085.609401,
+    "ast_hash": "c42e0436decad3ef6157e7229b501ceb",
+    "semantic_hash": "c42e0436decad3ef6157e7229b501ceb"
+  },
+  "docs/obsidian/Phases/Phase-3-VSCode-Extension.md": {
+    "mtime": 1797835650.6874928,
+    "seen": 1797836232.0337827,
+    "ast_hash": "efc92f93b8eb6519323849a4f92a4938",
+    "semantic_hash": "efc92f93b8eb6519323849a4f92a4938"
+  },
+  "docs/obsidian/Phases/Phase-4-Chrome-Extension.md": {
+    "mtime": 1797835650.7738576,
+    "seen": 1797836232.0337846,
+    "ast_hash": "f2fea1aab232a055893519884722d915",
+    "semantic_hash": "f2fea1aab232a055893519884722d915"
+  },
+  "docs/obsidian/Phases/Phase-5-Launch.md": {
+    "mtime": 1797844542.7425656,
+    "seen": 1797844869.6124384,
+    "ast_hash": "3ff2a581fadc78f0868c2e104d6a9726",
+    "semantic_hash": "3ff2a581fadc78f0868c2e104d6a9726"
+  },
+  "frontend-vscode/media/saarthi-icon.svg": {
+    "mtime": 1797833541.6019554,
+    "seen": 1797835085.6094067,
+    "ast_hash": "f3989972def01367b14aaaff591d510c",
+    "semantic_hash": "f3989972def01367b14aaaff591d510c"
+  },
+  "backend-api/src/db/firebaseClient.ts": {
+    "mtime": 1797835276.3536344,
+    "seen": 1797836232.0336604,
+    "ast_hash": "4ba26aff650dc00771df8f5f459dcc0d",
+    "semantic_hash": "4ba26aff650dc00771df8f5f459dcc0d"
+  },
+  "backend-api/src/db/firestoreRepository.ts": {
+    "mtime": 1797844306.2448156,
+    "seen": 1797844869.6123185,
+    "ast_hash": "797cdcc9b3aa4dbe7d073369f6a2ed32",
+    "semantic_hash": "797cdcc9b3aa4dbe7d073369f6a2ed32"
+  },
+  "backend-api/src/routes/dashboardRoutes.ts": {
+    "mtime": 1797844306.464201,
+    "seen": 1797844869.612334,
+    "ast_hash": "d91114490b0db2cc0f0b133277cdfc7e",
+    "semantic_hash": "d91114490b0db2cc0f0b133277cdfc7e"
+  },
+  "backend-api/src/services/ai/localDemoAnalyzer.ts": {
+    "mtime": 1797835276.5670211,
+    "seen": 1797836232.0336878,
+    "ast_hash": "eb10fd33f31bdce86fe770fb691f9b25",
+    "semantic_hash": "eb10fd33f31bdce86fe770fb691f9b25"
+  },
+  "backend-api/tests/integration/e2eStudioFlow.test.ts": {
+    "mtime": 1797835732.9255269,
+    "seen": 1797836232.0337155,
+    "ast_hash": "00c730ca5b541246ee10a529782d2cc0",
+    "semantic_hash": "00c730ca5b541246ee10a529782d2cc0"
+  },
+  "backend-api/tests/unit/firestoreRepository.test.ts": {
+    "mtime": 1797835581.7710276,
+    "seen": 1797836232.0337193,
+    "ast_hash": "116c2958ce6acec2169ecf98d08d4435",
+    "semantic_hash": "116c2958ce6acec2169ecf98d08d4435"
+  },
+  "firebase.json": {
+    "mtime": 1797835199.1652653,
+    "seen": 1797836232.0337243,
+    "ast_hash": "b0f5e20ec229d82231547a06ce834a0d",
+    "semantic_hash": "b0f5e20ec229d82231547a06ce834a0d"
+  },
+  "firestore.indexes.json": {
+    "mtime": 1797844306.6956437,
+    "seen": 1797844869.6123776,
+    "ast_hash": "3283f111fecd769540c3e406448db55c",
+    "semantic_hash": "3283f111fecd769540c3e406448db55c"
+  },
+  "frontend-chrome/manifest.json": {
+    "mtime": 1797844495.432804,
+    "seen": 1797844869.6123788,
+    "ast_hash": "57ce15c0290bff1e7cad3a9fc6235b8b",
+    "semantic_hash": "57ce15c0290bff1e7cad3a9fc6235b8b"
+  },
+  "frontend-chrome/package.json": {
+    "mtime": 1797835581.05416,
+    "seen": 1797836232.0337288,
+    "ast_hash": "c664a7d04d659541f313cfd26ad3825e",
+    "semantic_hash": "c664a7d04d659541f313cfd26ad3825e"
+  },
+  "frontend-chrome/popup.js": {
+    "mtime": 1797844369.369792,
+    "seen": 1797844869.6123817,
+    "ast_hash": "91a21f4877afaeba509cdaed47bceb95",
+    "semantic_hash": "91a21f4877afaeba509cdaed47bceb95"
+  },
+  "frontend-chrome/src/background.js": {
+    "mtime": 1797844369.1146681,
+    "seen": 1797844869.612383,
+    "ast_hash": "238001e91097d39a2648aee513fb213a",
+    "semantic_hash": "238001e91097d39a2648aee513fb213a"
+  },
+  "frontend-chrome/src/content.js": {
+    "mtime": 1797835581.360516,
+    "seen": 1797836232.0337336,
+    "ast_hash": "efb0412d32a4065d29ecc48331784ab8",
+    "semantic_hash": "efb0412d32a4065d29ecc48331784ab8"
+  },
+  "frontend-chrome/src/domScraper.js": {
+    "mtime": 1797835581.168925,
+    "seen": 1797836232.0337353,
+    "ast_hash": "13ebedfdad391ac918d276d913565c7f",
+    "semantic_hash": "13ebedfdad391ac918d276d913565c7f"
+  },
+  "frontend-chrome/tests/chrome.test.ts": {
+    "mtime": 1797835581.6555493,
+    "seen": 1797836232.0337365,
+    "ast_hash": "fd02c59da74a0a3286f5d385b8e50686",
+    "semantic_hash": "fd02c59da74a0a3286f5d385b8e50686"
+  },
+  "frontend-vscode/src/services/apiClient.ts": {
+    "mtime": 1797844368.4674544,
+    "seen": 1797844869.6123931,
+    "ast_hash": "9da54844523c3905d7363e6090d01434",
+    "semantic_hash": "9da54844523c3905d7363e6090d01434"
+  },
+  "frontend-vscode/src/services/contextCapture.ts": {
+    "mtime": 1797835516.235019,
+    "seen": 1797836232.0337427,
+    "ast_hash": "5ea01bd85e0951191ab9fced737b68b9",
+    "semantic_hash": "5ea01bd85e0951191ab9fced737b68b9"
+  },
+  "frontend-vscode/src/services/diagnosticsEngine.ts": {
+    "mtime": 1797835516.035106,
+    "seen": 1797836232.033744,
+    "ast_hash": "fd10e96a68fa08db9fd3ec2251bfa960",
+    "semantic_hash": "fd10e96a68fa08db9fd3ec2251bfa960"
+  },
+  "frontend-vscode/src/services/diagnosticsProvider.ts": {
+    "mtime": 1797835516.1369686,
+    "seen": 1797836232.0337458,
+    "ast_hash": "4acd21d29623a8c551b5a219597b3631",
+    "semantic_hash": "4acd21d29623a8c551b5a219597b3631"
+  },
+  "frontend-vscode/src/webview/SaarthiPanelProvider.ts": {
+    "mtime": 1797844368.7875366,
+    "seen": 1797844869.6124024,
+    "ast_hash": "483630e54b322396f8e919740700a8f6",
+    "semantic_hash": "483630e54b322396f8e919740700a8f6"
+  },
+  "frontend-vscode/src/webview/panelHtml.ts": {
+    "mtime": 1797844368.6423602,
+    "seen": 1797844869.6124039,
+    "ast_hash": "d20e81cfab8716416f8378d90c56f7fa",
+    "semantic_hash": "d20e81cfab8716416f8378d90c56f7fa"
+  },
+  "frontend-vscode/tests/extension.test.ts": {
+    "mtime": 1797835516.8345273,
+    "seen": 1797836232.033752,
+    "ast_hash": "2f5578b66c57868933f95d74e12863b3",
+    "semantic_hash": "2f5578b66c57868933f95d74e12863b3"
+  },
+  "web-studio/app.js": {
+    "mtime": 1797844464.8799267,
+    "seen": 1797844869.6124108,
+    "ast_hash": "b37245154ae04b9f7b297884247a33c3",
+    "semantic_hash": "b37245154ae04b9f7b297884247a33c3"
+  },
+  "web-studio/diagnostics.js": {
+    "mtime": 1797835438.9081354,
+    "seen": 1797836232.0337586,
+    "ast_hash": "48f5f1b749e986c2a7a2deac6a6e604d",
+    "semantic_hash": "48f5f1b749e986c2a7a2deac6a6e604d"
+  },
+  "web-studio/styles.css": {
+    "mtime": 1797835438.7966998,
+    "seen": 1797836232.0337603,
+    "ast_hash": "00962048ef6ae49f014b085b9e1bb0c1",
+    "semantic_hash": "00962048ef6ae49f014b085b9e1bb0c1"
+  },
+  ".serena/memories/saarthi_codepilot_full_phase1_4.md": {
+    "mtime": 1797835674.6990004,
+    "seen": 1797836232.0337617,
+    "ast_hash": "f038320151e628709ef4dde227daf4ba",
+    "semantic_hash": "f038320151e628709ef4dde227daf4ba"
+  },
+  ".serena/memories/saarthi_codepilot_phase1_2.md": {
+    "mtime": 1797834588.7161188,
+    "seen": 1797836232.0337636,
+    "ast_hash": "4a70ba6205912ec29812eaaa9c61c1d6",
+    "semantic_hash": "4a70ba6205912ec29812eaaa9c61c1d6"
+  },
+  "docs/obsidian/05-Firebase-Firestore.md": {
+    "mtime": 1797835650.8594584,
+    "seen": 1797836232.0337756,
+    "ast_hash": "08ff15a5fcbd412cce09efe5995e5a75",
+    "semantic_hash": "08ff15a5fcbd412cce09efe5995e5a75"
+  },
+  "docs/obsidian/06-Web-Studio-Localhost.md": {
+    "mtime": 1797835650.9754639,
+    "seen": 1797836232.0337775,
+    "ast_hash": "e6d428a8f6193ff3790ae0d6d1d0c29a",
+    "semantic_hash": "e6d428a8f6193ff3790ae0d6d1d0c29a"
+  },
+  "frontend-chrome/popup.html": {
+    "mtime": 1797844369.227773,
+    "seen": 1797844869.6124408,
+    "ast_hash": "a6ddce500185e89a9661223122349fbb",
+    "semantic_hash": "a6ddce500185e89a9661223122349fbb"
+  },
+  "web-studio/index.html": {
+    "mtime": 1797844368.076343,
+    "seen": 1797844869.6124446,
+    "ast_hash": "dff49788966f74fbaa0726bde7ad2608",
+    "semantic_hash": "dff49788966f74fbaa0726bde7ad2608"
+  },
+  "backend-api/src/routes/feedbackRoutes.ts": {
+    "mtime": 1797844260.1536498,
+    "seen": 1797844869.6123357,
+    "ast_hash": "e63b65b2fc325934cfdf6dafc43924ed",
+    "semantic_hash": "e63b65b2fc325934cfdf6dafc43924ed"
+  },
+  "backend-api/src/services/monitoring/sentry.ts": {
+    "mtime": 1797844260.02537,
+    "seen": 1797844869.612351,
+    "ast_hash": "0d9b3a326ff043a0df63da571d93690d",
+    "semantic_hash": "0d9b3a326ff043a0df63da571d93690d"
+  },
+  "backend-api/supabase/migrations/002_feedback_table.sql": {
+    "mtime": 1797844259.8959222,
+    "seen": 1797844869.6123614,
+    "ast_hash": "d531bbbb4dac1d1d9a9e00c2f623d952",
+    "semantic_hash": "d531bbbb4dac1d1d9a9e00c2f623d952"
+  },
+  "backend-api/tests/phase5/launchVerification.test.ts": {
+    "mtime": 1797844408.4689877,
+    "seen": 1797844869.6123657,
+    "ast_hash": "c3f8db46921436dc999646b14cd7d26f",
+    "semantic_hash": "c3f8db46921436dc999646b14cd7d26f"
+  },
+  "docs/postman/Saarthi-CodePilot.local.postman_environment.json": {
+    "mtime": 1797844408.3564212,
+    "seen": 1797844869.6123734,
+    "ast_hash": "a9fb495d6b981f7c76c0b5fa26578c19",
+    "semantic_hash": "a9fb495d6b981f7c76c0b5fa26578c19"
+  },
+  "docs/postman/Saarthi-CodePilot.postman_collection.json": {
+    "mtime": 1797844408.258573,
+    "seen": 1797844869.6123745,
+    "ast_hash": "f886dbd22419cacff1b67b57acd44cdd",
+    "semantic_hash": "f886dbd22419cacff1b67b57acd44cdd"
+  },
+  "frontend-chrome/tests/multilangE2E.test.ts": {
+    "mtime": 1797844465.0805535,
+    "seen": 1797844869.6123888,
+    "ast_hash": "37b76b0b4a090d13a2834ab9ff419795",
+    "semantic_hash": "37b76b0b4a090d13a2834ab9ff419795"
+  },
+  "frontend-vscode/src/services/telemetry.ts": {
+    "mtime": 1797844368.3103204,
+    "seen": 1797844869.6123986,
+    "ast_hash": "35a4f1b0ff8fecc79d10ae48f7aef77a",
+    "semantic_hash": "35a4f1b0ff8fecc79d10ae48f7aef77a"
+  },
+  "frontend-vscode/tests/multilangE2E.test.ts": {
+    "mtime": 1797844464.97604,
+    "seen": 1797844869.6124067,
+    "ast_hash": "58df56fb4e67f37a9895ad0d273a1912",
+    "semantic_hash": "58df56fb4e67f37a9895ad0d273a1912"
+  },
+  ".serena/memories/saarthi_codepilot_complete_30_steps.md": {
+    "mtime": 1797844560.2693274,
+    "seen": 1797844869.612415,
+    "ast_hash": "a1e18752e71f7c978c6bf2c0fecf2673",
+    "semantic_hash": "a1e18752e71f7c978c6bf2c0fecf2673"
+  },
+  "docs/obsidian/07-Launch-Publishing-Monitoring.md": {
+    "mtime": 1797844542.8474145,
+    "seen": 1797844869.6124308,
+    "ast_hash": "6dd86b14cb488ab84b8ac555d6cde119",
+    "semantic_hash": "6dd86b14cb488ab84b8ac555d6cde119"
+  },
+  "frontend-chrome/STORE_LISTING.md": {
+    "mtime": 1797844495.5506704,
+    "seen": 1797844869.6124396,
+    "ast_hash": "d3fe4151998522c091141e2d2a842973",
+    "semantic_hash": "d3fe4151998522c091141e2d2a842973"
+  },
+  "frontend-vscode/CHANGELOG.md": {
+    "mtime": 1797844495.1049764,
+    "seen": 1797844869.612442,
+    "ast_hash": "0c5b9c389227ad5de3c50719c493355e",
+    "semantic_hash": "0c5b9c389227ad5de3c50719c493355e"
+  },
+  "frontend-vscode/README.md": {
+    "mtime": 1797844494.989559,
+    "seen": 1797844869.6124434,
+    "ast_hash": "cd3ff36a03169e033ad53d2ce989af86",
+    "semantic_hash": "cd3ff36a03169e033ad53d2ce989af86"
+  },
+  "web-studio/privacy.html": {
+    "mtime": 1797844367.9092484,
+    "seen": 1797844869.612446,
+    "ast_hash": "b1476b71080f99bfb2cd010087123b80",
+    "semantic_hash": "b1476b71080f99bfb2cd010087123b80"
+  },
+  "frontend-chrome/icons/icon128.png": {
+    "mtime": 1797844511.0756533,
+    "seen": 1797844869.6124473,
+    "ast_hash": "a4306e7b28e5fd4a266c00a5575d8c08",
+    "semantic_hash": "a4306e7b28e5fd4a266c00a5575d8c08"
+  },
+  "frontend-chrome/icons/icon16.png": {
+    "mtime": 1797844511.0666537,
+    "seen": 1797844869.6124485,
+    "ast_hash": "bdc86f6020c865520a9862bec7202d9c",
+    "semantic_hash": "bdc86f6020c865520a9862bec7202d9c"
+  },
+  "frontend-chrome/icons/icon48.png": {
+    "mtime": 1797844511.0686464,
+    "seen": 1797844869.61245,
+    "ast_hash": "23e25a009fb906a60ed997f32b6dce2a",
+    "semantic_hash": "23e25a009fb906a60ed997f32b6dce2a"
+  },
+  "frontend-vscode/media/icon.png": {
+    "mtime": 1797844511.0666537,
+    "seen": 1797844869.612451,
+    "ast_hash": "a4306e7b28e5fd4a266c00a5575d8c08",
+    "semantic_hash": "a4306e7b28e5fd4a266c00a5575d8c08"
+  }
+}

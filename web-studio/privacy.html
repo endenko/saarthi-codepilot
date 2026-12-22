@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — Saarthi CodePilot | Karya Saarthi</title>
+  <link rel="icon" type="image/png" href="/assets/brand-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/theme-sync.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/assets/brand-logo.png" alt="Karya Saarthi Logo" class="brand-logo-img" width="40" height="40" />
+      <div>
+        <h1 class="brand-title">Saarthi CodePilot</h1>
+        <p class="brand-subtitle">Privacy Policy · karyasaarthi.com</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a href="/" class="btn btn-teal-outline" style="text-decoration:none;">Back to IDE Studio</a>
+    </div>
+  </header>
+
+  <main class="workspace" style="max-width:860px;">
+    <article class="pane" style="padding:1.75rem 2rem;">
+      <h2 class="section-title" style="margin-bottom:0.35rem;">Saarthi CodePilot Privacy Policy</h2>
+      <p class="section-lead" style="margin-bottom:1.5rem;">
+        Effective Date: December 21, 2026 · Published by <strong>Karya Saarthi</strong> (<code>karyasaarthi.com</code>)
+      </p>
+
+      <h3>1. Scope &amp; Marketplace Compliance</h3>
+      <p class="result-prose">
+        This Privacy Policy governs the <strong>Saarthi CodePilot</strong> Visual Studio Code Extension,
+        Chrome Extension (Manifest V3 for Replit and GitHub Codespaces), Web Studio, and Backend API.
+        It is published in compliance with Microsoft Visual Studio Marketplace and Google Chrome Web Store
+        Limited Use requirements.
+      </p>
+
+      <h3>2. Data We Collect</h3>
+      <ul class="feature-checklist" style="margin-bottom:1rem;">
+        <li><strong>Code &amp; Error Context:</strong> Only the active code selection or cursor context and error message you explicitly submit via <em>Explain &amp; Fix</em>, <em>Optimize Code</em>, or <em>Ask Saarthi</em>.</li>
+        <li><strong>Account &amp; CRM Signup Information (Optional):</strong> When you sign in with Karya Saarthi to unlock unlimited daily fixes, we collect your Name, Email, and Phone number to create your account and sync your developer lead in Karya Saarthi CRM (<code>Source = Saarthi CodePilot</code>).</li>
+        <li><strong>Rate-Limiting Fingerprint:</strong> For non-logged-in free-tier usage (3 fixes/day), we store a one-way SHA-256 hash of your client identifier in Redis with automatic 24-hour expiration.</li>
+        <li><strong>Feedback &amp; Crash Diagnostics:</strong> Voluntary ratings/comments submitted through the Feedback button and scrubbed server exception telemetry via Sentry.</li>
+      </ul>
+
+      <h3>3. Automatic Secret Redaction &amp; Security</h3>
+      <p class="result-prose">
+        Before any snippet is transmitted to third-party AI inference providers or written to
+        <code>code_logs</code>, our backend sanitizer automatically redacts API keys
+        (<code>gsk_*</code>, <code>AIza*</code>, <code>sk-*</code>), Bearer tokens, and PEM private keys.
+        All database records in Firebase Cloud Firestore are protected by strict server-mediated
+        <code>firestore.rules</code>, and passwords are stored with salted scrypt hashes.
+      </p>
+
+      <h3>4. Chrome Extension Narrow Host Permissions</h3>
+      <p class="result-prose">
+        The Saarthi CodePilot Chrome Extension requests host permissions strictly for
+        <code>https://replit.com/*</code> and <code>https://github.dev/*</code> (including GitHub Codespaces).
+        It never reads browsing history, cookies, or page contents on unrelated websites, and never sells
+        or uses developer data for advertising.
+      </p>
+
+      <h3>5. Subprocessors</h3>
+      <ul class="feature-checklist" style="margin-bottom:1rem;">
+        <li><strong>Groq &amp; Google Gemini APIs:</strong> Real-time code debugging and optimization inference.</li>
+        <li><strong>Google Firebase (Cloud Firestore) / Supabase:</strong> Encrypted storage for accounts, logs, CRM sync state, and feedback.</li>
+        <li><strong>Sentry:</strong> Error and crash monitoring with authorization headers and secrets stripped.</li>
+      </ul>
+
+      <h3>6. Data Retention, Deletion &amp; Contact</h3>
+      <p class="result-prose">
+        You may request export or permanent deletion of your account, code logs, and CRM lead record
+        at any time by emailing <strong>privacy@karyasaarthi.com</strong> or replying to your welcome email.
+        Requests are fulfilled within 14 business days.
+      </p>
+    </article>
+  </main>
+</body>
+</html>

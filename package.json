@@ -1,0 +1,17 @@
+{
+  "name": "saarthi-codepilot-monorepo",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Saarthi CodePilot by Karya Saarthi — AI debugging & optimization assistant for VS Code, Chrome Web IDEs, and Web Studio with Firebase Firestore",
+  "scripts": {
+    "dev:backend": "npm --prefix backend-api run dev",
+    "build:backend": "npm --prefix backend-api run build",
+    "test:backend": "npm --prefix backend-api test",
+    "typecheck:backend": "npm --prefix backend-api run typecheck",
+    "typecheck:vscode": "npm --prefix frontend-vscode run typecheck",
+    "build:vscode": "npm --prefix frontend-vscode run build",
+    "test:vscode": "npm --prefix frontend-vscode test",
+    "test:chrome": "npm --prefix frontend-chrome test",
+    "verify": "npm run typecheck:backend && npm run build:backend && npm run test:backend && npm run typecheck:vscode && npm run build:vscode && npm run test:vscode && npm run test:chrome"
+  }
+}

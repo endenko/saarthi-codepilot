@@ -1,0 +1,452 @@
+rules_version = '2';
+
+// =============================================================================
+// Saarthi CodePilot (Karya Saarthi) — Cloud Firestore Security Rules
+// =============================================================================
+//
+// Architecture Overview:
+//   The Express backend (backend-api) interacts with Cloud Firestore via the
+//   Firebase Admin SDK (`firebase-admin`), which authenticates using a service
+//   account and bypasses client-side Security Rules by design. All account
+//   registration, password hashing (scrypt), plan upgrades, AI code analysis
+//   sanitization/logging, CRM lead syncing, idempotency locking, unique
+//   email enforcement, and developer feedback submissions are executed
+//   server-side through the Express API.
+//
+//   These Security Rules strictly lock down direct client SDK access following
+//   default-deny and least-privilege principles:
+//     - `users/{userId}`: Owner-only single-document `get` (only when no
+//       server-side `passwordHash` credential is exposed on the document);
+//       `list` and all client writes are denied.
+//     - `code_logs/{logId}`: Owner-only `read` (`get` and `list` matching
+//       `resource.data.userId == request.auth.uid`); anonymous logs
+//       (`userId == null`) and all client writes are denied.
+//     - `crm_leads/{leadId}`: Strictly backend Admin SDK only (contains PII).
+//     - `crm_idempotency/{keyHash}`: Strictly backend Admin SDK only.
+//     - `user_emails/{emailHash}`: Strictly backend Admin SDK only.
+//     - `feedback/{feedbackId}`: Owner-only `read` (`get` and `list` matching
+//       `resource.data.userId == request.auth.uid`) or verified admin custom
+//       claim (`isAdmin()`); anonymous feedback (`userId == null`) is unreadable
+//       by non-admin clients and all client writes are denied.
+//     - All other collections and subcollections: Denied by default.
+//
+// =============================================================================
+// Assumed Data Model
+// =============================================================================
+//
+// Collection: users
+// Document ID: {userId} (UUID string matching `id`)
+// Fields:
+//   - id: string (required, 1..128 chars, == userId, immutable)
+//   - name: string (required, 1..120 chars) - sanitized user display name
+//   - email: string (required, valid email, 3..254 chars, lowercase) - PII
+//   - phone: string | null (required key, nullable; 7..25 chars if string) - PII
+//   - plan: string (required, enum: 'free' | 'pro' | 'enterprise')
+//   - createdAt: string (required, ISO 8601 date string, immutable)
+//   - updatedAt: string (required, ISO 8601 date string)
+//   - passwordHash: string | null (SERVER-ONLY via Admin SDK; NEVER readable
+//       or writable by client SDKs. Store password hashes in a separate
+//       backend-only collection if client SDKs will read `users/{userId}` for
+//       password-authenticated accounts.)
+//
+// Collection: code_logs
+// Document ID: {logId} (UUID string matching `id`)
+// Indexes: (userId ASC, createdAt DESC)
+// Fields:
+//   - id: string (required, 1..128 chars, == logId, immutable)
+//   - userId: string | null (required key, nullable; null for anonymous tier)
+//   - clientFingerprint: string | null (required key, nullable; <= 128 chars)
+//   - language: string (required, 1..40 chars, ^[a-zA-Z0-9_+#.-]+$)
+//   - mode: string (required, enum: 'debug' | 'optimize' | 'diagnostics')
+//   - codeSnippet: string (required, 1..50000 chars) - backend-sanitized code
+//   - errorMessage: string | null (required key, nullable; <= 8000 chars)
+//   - errorType: string (required, 1..100 chars)
+//   - aiProvider: string (required, enum: 'groq' | 'gemini')
+//   - fallbackUsed: bool (required)
+//   - aiResponse: map (required, strict 3-key contract:
+//       { explanation: string, fixed_code: string, best_practice: string })
+//   - latencyMs: int | float (required, 0..300000)
+//   - createdAt: string (required, ISO 8601 date string, immutable)
+//
+// Collection: crm_leads (Backend Admin SDK only — contains developer PII)
+// Document ID: {leadId} (UUID string matching `id`)
+// Indexes: (crmSyncStatus ASC, createdAt DESC), (email ASC, createdAt DESC)
+// Fields:
+//   - id: string (required, 1..128 chars, == leadId, immutable)
+//   - userId: string | null (nullable)
+//   - name: string (required, 1..120 chars) - PII
+//   - email: string (required, valid email, 3..254 chars) - PII
+//   - phone: string (required, 7..25 chars) - PII
+//   - source: string (required, 'Saarthi CodePilot')
+//   - interest: string (required, 'Tech/Development Services')
+//   - crmSyncStatus: string (required, enum: 'pending' | 'synced' | 'failed')
+//   - crmExternalId: string | null (nullable, <= 256 chars)
+//   - welcomeEmailTriggered: bool (required)
+//   - welcomeEmailMessage: string (required, 1..2000 chars)
+//   - idempotencyKey: string | null (nullable, <= 256 chars)
+//   - requestHash: string | null (nullable, <= 128 chars)
+//   - lastError: string | null (nullable, <= 2000 chars)
+//   - createdAt: string (required, ISO 8601 date string, immutable)
+//   - updatedAt: string (required, ISO 8601 date string)
+//
+// Collection: crm_idempotency (Backend Admin SDK only — atomic transaction lock)
+// Document ID: {keyHash} (SHA-256 hex digest of lowercased idempotencyKey)
+// Fields:
+//   - leadId: string (required, 1..128 chars)
+//   - idempotencyKey: string (required, 1..256 chars)
+//   - createdAt: string (required, ISO 8601 date string, immutable)
+//
+// Collection: user_emails (Backend Admin SDK only — atomic unique-email lock)
+// Document ID: {emailHash} (SHA-256 hex digest of normalized lowercase email)
+// Fields:
+//   - userId: string (required, 1..128 chars)
+//   - email: string (required, valid email, lowercase) - PII
+//   - createdAt: string (required, ISO 8601 date string, immutable)
+//
+// Collection: feedback (Phase 5 developer feedback loop)
+// Document ID: {feedbackId} (UUID string matching `id`)
+// Fields:
+//   - id: string (required, UUID, 1..128 chars, == feedbackId, immutable)
+//   - userId: string | null (required key, nullable; null for anonymous
+//       feedback, 1..128 chars if string, immutable)
+//   - rating: int (required, integer 1..5)
+//   - category: string (required, enum: 'bug' | 'feature' | 'accuracy' | 'ux')
+//   - message: string (required, 1..2000 chars) - backend-sanitized feedback
+//   - platform: string (required, enum: 'vscode' | 'chrome' | 'web')
+//   - createdAt: string (required, ISO 8601 date string, immutable)
+//
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // Helper Functions — Authentication & Authorization
+    // =========================================================================
+
+    // Returns true if the request carries a verified Firebase Auth token.
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Returns true if the authenticated caller matches the target userId path.
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Returns true if the authenticated caller owns the existing document
+    // via its `userId` field (also guaranteed non-null because auth.uid is a string).
+    function isDocOwner() {
+      return isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    // Returns true only when an explicit custom claim grants admin authority
+    // (never derived from client-writable document data).
+    function isAdmin() {
+      return isAuthenticated() &&
+        'admin' in request.auth.token &&
+        request.auth.token.admin == true;
+    }
+
+    // Verifies ownership field on create cannot spoof another user's UID.
+    function uidUnchanged() {
+      return !('userId' in request.resource.data) ||
+        request.resource.data.userId == request.auth.uid;
+    }
+
+    // Verifies ownership field on update cannot be reassigned to another user.
+    function uidNotModified() {
+      return !('userId' in request.resource.data) ||
+        ('userId' in resource.data &&
+          request.resource.data.userId == resource.data.userId);
+    }
+
+    // Ensures server-only password hashes are never exposed to client reads.
+    function hasNoExposedSecrets(data) {
+      return (!('passwordHash' in data) || data.passwordHash == null) &&
+        (!('password_hash' in data) || data.password_hash == null);
+    }
+
+    // =========================================================================
+    // Helper Functions — Schema, Type, Size & Format Validation
+    // =========================================================================
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function validStringLength(value, minLen, maxLen) {
+      return value is string &&
+        value.size() >= minLen &&
+        value.size() <= maxLen;
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 3 &&
+        email.size() <= 254 &&
+        email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    function isValidPhone(phone) {
+      return phone is string &&
+        phone.size() >= 7 &&
+        phone.size() <= 25 &&
+        phone.matches('^[+0-9()\\s-]+$');
+    }
+
+    // Validates ISO 8601 date string format (bounded before regex to avoid DoS).
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.size() >= 20 &&
+        dateStr.size() <= 40 &&
+        dateStr.matches('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?(Z|[+-]\\d{2}:\\d{2})$');
+    }
+
+    function isValidLanguage(language) {
+      return language is string &&
+        language.size() >= 1 &&
+        language.size() <= 40 &&
+        language.matches('^[a-zA-Z0-9_+#.-]+$');
+    }
+
+    function isRecent(time) {
+      return time is timestamp &&
+        time > request.time - duration.value(5, 'm') &&
+        time <= request.time;
+    }
+
+    // =========================================================================
+    // Domain Validators (Validator Function Pattern)
+    // =========================================================================
+    // Note: Client writes are currently denied across all collections because
+    // mutations are mediated exclusively by the Express backend via Firebase
+    // Admin SDK. These domain validators codify the strict schema invariants
+    // and MUST be invoked on BOTH `create` and `update` if client SDK writes
+    // are ever enabled in the future.
+
+    function isValidUser(data, userId) {
+      let allowedKeys = ['id', 'name', 'email', 'phone', 'plan', 'createdAt', 'updatedAt'];
+      return data.keys().hasOnly(allowedKeys) &&
+        data.keys().hasAll(allowedKeys) &&
+        data.id is string &&
+        data.id == userId &&
+        validStringLength(data.id, 1, 128) &&
+        validStringLength(data.name, 1, 120) &&
+        isValidEmail(data.email) &&
+        (data.phone == null || isValidPhone(data.phone)) &&
+        data.plan in ['free', 'pro', 'enterprise'] &&
+        isValidDateString(data.createdAt) &&
+        isValidDateString(data.updatedAt);
+    }
+
+    function isValidAIResponse(aiResponse) {
+      let requiredKeys = ['explanation', 'fixed_code', 'best_practice'];
+      return aiResponse is map &&
+        aiResponse.keys().hasOnly(requiredKeys) &&
+        aiResponse.keys().hasAll(requiredKeys) &&
+        validStringLength(aiResponse.explanation, 1, 20000) &&
+        validStringLength(aiResponse.fixed_code, 1, 60000) &&
+        validStringLength(aiResponse.best_practice, 1, 10000);
+    }
+
+    function isValidCodeLog(data, logId) {
+      let allowedKeys = [
+        'id',
+        'userId',
+        'clientFingerprint',
+        'language',
+        'mode',
+        'codeSnippet',
+        'errorMessage',
+        'errorType',
+        'aiProvider',
+        'fallbackUsed',
+        'aiResponse',
+        'latencyMs',
+        'createdAt'
+      ];
+      return data.keys().hasOnly(allowedKeys) &&
+        data.keys().hasAll(allowedKeys) &&
+        data.id is string &&
+        data.id == logId &&
+        validStringLength(data.id, 1, 128) &&
+        (data.userId == null || validStringLength(data.userId, 1, 128)) &&
+        (data.clientFingerprint == null || validStringLength(data.clientFingerprint, 1, 128)) &&
+        isValidLanguage(data.language) &&
+        data.mode in ['debug', 'optimize', 'diagnostics'] &&
+        validStringLength(data.codeSnippet, 1, 50000) &&
+        (data.errorMessage == null || validStringLength(data.errorMessage, 0, 8000)) &&
+        validStringLength(data.errorType, 1, 100) &&
+        data.aiProvider in ['groq', 'gemini'] &&
+        data.fallbackUsed is bool &&
+        isValidAIResponse(data.aiResponse) &&
+        (data.latencyMs is int || data.latencyMs is float) &&
+        data.latencyMs >= 0 &&
+        data.latencyMs <= 300000 &&
+        isValidDateString(data.createdAt);
+    }
+
+    function isValidCRMLead(data, leadId) {
+      let allowedKeys = [
+        'id',
+        'userId',
+        'name',
+        'email',
+        'phone',
+        'source',
+        'interest',
+        'crmSyncStatus',
+        'crmExternalId',
+        'welcomeEmailTriggered',
+        'welcomeEmailMessage',
+        'idempotencyKey',
+        'requestHash',
+        'lastError',
+        'createdAt',
+        'updatedAt'
+      ];
+      return data.keys().hasOnly(allowedKeys) &&
+        data.keys().hasAll(allowedKeys) &&
+        data.id is string &&
+        data.id == leadId &&
+        validStringLength(data.id, 1, 128) &&
+        (data.userId == null || validStringLength(data.userId, 1, 128)) &&
+        validStringLength(data.name, 1, 120) &&
+        isValidEmail(data.email) &&
+        isValidPhone(data.phone) &&
+        data.source == 'Saarthi CodePilot' &&
+        data.interest == 'Tech/Development Services' &&
+        data.crmSyncStatus in ['pending', 'synced', 'failed'] &&
+        (data.crmExternalId == null || validStringLength(data.crmExternalId, 1, 256)) &&
+        data.welcomeEmailTriggered is bool &&
+        validStringLength(data.welcomeEmailMessage, 1, 2000) &&
+        (data.idempotencyKey == null || validStringLength(data.idempotencyKey, 1, 256)) &&
+        (data.requestHash == null || validStringLength(data.requestHash, 1, 128)) &&
+        (data.lastError == null || validStringLength(data.lastError, 0, 2000)) &&
+        isValidDateString(data.createdAt) &&
+        isValidDateString(data.updatedAt);
+    }
+
+    function isValidFeedback(data) {
+      let allowedKeys = [
+        'id',
+        'userId',
+        'rating',
+        'category',
+        'message',
+        'platform',
+        'createdAt'
+      ];
+      return data.keys().hasOnly(allowedKeys) &&
+        data.keys().hasAll(allowedKeys) &&
+        data.id is string &&
+        validStringLength(data.id, 1, 128) &&
+        (data.userId == null || validStringLength(data.userId, 1, 128)) &&
+        data.rating is int &&
+        data.rating >= 1 &&
+        data.rating <= 5 &&
+        data.category is string &&
+        data.category in ['bug', 'feature', 'accuracy', 'ux'] &&
+        validStringLength(data.message, 1, 2000) &&
+        data.platform is string &&
+        data.platform in ['vscode', 'chrome', 'web'] &&
+        isValidDateString(data.createdAt);
+    }
+
+    // =========================================================================
+    // Collection Rules
+    // =========================================================================
+
+    // 1. User Profiles (`users/{userId}`)
+    //    - Authenticated owner may `get` only their own profile document, and
+    //      ONLY when no server-side `passwordHash` credential is present on
+    //      the document (preventing hash leakage to client SDKs).
+    //    - `list` is denied to prevent user enumeration and PII leakage.
+    //    - All writes (`create`, `update`, `delete`) are denied from client
+    //      SDKs; account creation, scrypt hashing, email reservation, and plan
+    //      upgrades are handled exclusively by the Express backend via Admin SDK.
+    match /users/{userId} {
+      allow get: if isOwner(userId) &&
+        (resource == null || (
+          'id' in resource.data &&
+          resource.data.id == userId &&
+          hasNoExposedSecrets(resource.data)
+        ));
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // 2. Sanitized AI Code Analysis Logs (`code_logs/{logId}`)
+    //    - Authenticated users may `read` (`get` and `list`) ONLY their own
+    //      logs where `resource.data.userId == request.auth.uid`.
+    //    - Supports the indexed query:
+    //        where('userId', '==', request.auth.uid).orderBy('createdAt', 'desc')
+    //    - Anonymous free-tier logs (`userId == null`) are unreadable by clients.
+    //    - All client writes are denied; logs are sanitized (secret redaction &
+    //      injection filtering) and persisted exclusively by the Express backend
+    //      via Firebase Admin SDK.
+    match /code_logs/{logId} {
+      allow read: if isDocOwner();
+      allow create, update, delete: if false;
+    }
+
+    // 3. CRM Developer Leads (`crm_leads/{leadId}`)
+    //    - Contains sensitive developer PII (name, email, phone), CRM sync
+    //      state, and idempotency hashes.
+    //    - Strictly backend Admin SDK only; all client access denied.
+    match /crm_leads/{leadId} {
+      allow read, write: if false;
+    }
+
+    // 4. Atomic CRM Idempotency Locks (`crm_idempotency/{keyHash}`)
+    //    - Internal transaction lock collection managed by FirestoreDataStore.
+    //    - Strictly backend Admin SDK only; all client access denied.
+    match /crm_idempotency/{keyHash} {
+      allow read, write: if false;
+    }
+
+    // 5. Atomic Unique-Email Locks (`user_emails/{emailHash}`)
+    //    - Internal transaction lock collection enforcing unique email signup
+    //      in FirestoreDataStore (also prevents account enumeration).
+    //    - Strictly backend Admin SDK only; all client access denied.
+    match /user_emails/{emailHash} {
+      allow read, write: if false;
+    }
+
+    // 6. Developer Feedback (`feedback/{feedbackId}`)
+    //    - Authenticated users may `read` (`get` and `list`) ONLY their own
+    //      feedback where `resource.data.userId == request.auth.uid`, or any
+    //      feedback when authenticated with a verified admin custom claim
+    //      (`isAdmin()`).
+    //    - Other users' feedback and anonymous feedback (`userId == null`) are
+    //      unreadable by non-admin clients.
+    //    - All client writes (`create`, `update`, `delete`) are denied; all
+    //      feedback submissions go through `POST /api/feedback` where Zod
+    //      validation, XSS sanitization, and rate protection are enforced
+    //      before persisting via Firebase Admin SDK.
+    //    - If client writes are ever enabled in the future, BOTH `create` and
+    //      `update` MUST invoke `isValidFeedback(request.resource.data)` along
+    //      with `request.resource.data.id == feedbackId`, `uidUnchanged()` /
+    //      `uidNotModified()`, and `areImmutableFieldsUnchanged(['id', 'userId', 'createdAt'])`.
+    match /feedback/{feedbackId} {
+      allow read: if isAdmin() || isDocOwner();
+      allow create, update, delete: if false;
+    }
+
+    // 7. Default Deny-All Fallback
+    //    - Denies all client reads and writes to any unspecified collection or
+    //      nested subcollection (e.g., future backend-only secrets collections).
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

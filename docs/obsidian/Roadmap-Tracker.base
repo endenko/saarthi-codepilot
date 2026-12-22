@@ -1,0 +1,56 @@
+filters:
+  and:
+    - file.hasTag("phase")
+    - 'file.ext == "md"'
+
+formulas:
+  progress_pct: 'if(steps_total > 0, ((steps_done / steps_total) * 100).round(0).toString() + "%", "0%")'
+  status_badge: 'if(status == "done", "Done", if(status == "in-progress", "In Progress", "Planned"))'
+
+properties:
+  note.phase:
+    displayName: "Phase"
+  note.status:
+    displayName: "Status"
+  note.owner:
+    displayName: "Track"
+  note.steps_done:
+    displayName: "Done"
+  note.steps_total:
+    displayName: "Total"
+  formula.progress_pct:
+    displayName: "Progress"
+  formula.status_badge:
+    displayName: "Stage"
+
+views:
+  - type: table
+    name: "Roadmap Overview"
+    sort:
+      - property: phase
+        direction: ASC
+    order:
+      - phase
+      - file.name
+      - formula.status_badge
+      - owner
+      - steps_done
+      - steps_total
+      - formula.progress_pct
+    summaries:
+      steps_done: Sum
+      steps_total: Sum
+
+  - type: kanban
+    name: "Phase Board"
+    groupBy:
+      property: note.status
+      direction: ASC
+    groupOrder:
+      - done
+      - in-progress
+      - planned
+    order:
+      - file.name
+      - owner
+      - formula.progress_pct

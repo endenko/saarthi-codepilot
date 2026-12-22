@@ -1,0 +1,13 @@
+{
+  "name": "saarthi-codepilot-chrome",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Saarthi CodePilot Chrome Extension (Manifest V3) for Replit and GitHub Codespaces",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "jsdom": "^26.0.0",
+    "vitest": "^3.0.7"
+  }
+}

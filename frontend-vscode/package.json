@@ -1,0 +1,174 @@
+{
+  "name": "saarthi-codepilot",
+  "displayName": "Saarthi CodePilot",
+  "description": "AI-powered real-time debugging, logic error detection, and code optimization side panel by Karya Saarthi.",
+  "version": "0.1.0",
+  "publisher": "karyasaarthi",
+  "license": "MIT",
+  "homepage": "https://karyasaarthi.com/codepilot",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/karyasaarthi/saarthi-codepilot.git"
+  },
+  "bugs": {
+    "url": "https://github.com/karyasaarthi/saarthi-codepilot/issues"
+  },
+  "galleryBanner": {
+    "color": "#0B1F3A",
+    "theme": "dark"
+  },
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Machine Learning",
+    "Other"
+  ],
+  "keywords": [
+    "ai",
+    "debugger",
+    "code-optimizer",
+    "karya-saarthi",
+    "saarthi-codepilot",
+    "groq",
+    "gemini"
+  ],
+  "activationEvents": [
+    "onLanguage:javascript",
+    "onLanguage:typescript",
+    "onLanguage:javascriptreact",
+    "onLanguage:typescriptreact",
+    "onLanguage:python",
+    "onLanguage:cpp",
+    "onLanguage:c",
+    "onLanguage:java",
+    "onView:saarthiCodePilot.sidebar"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "saarthi-codepilot-container",
+          "title": "Saarthi CodePilot",
+          "icon": "media/saarthi-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "saarthi-codepilot-container": [
+        {
+          "type": "webview",
+          "id": "saarthiCodePilot.sidebar",
+          "name": "Saarthi CodePilot"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "saarthiCodePilot.explainAndFix",
+        "title": "Saarthi CodePilot: Explain & Fix",
+        "category": "Saarthi CodePilot"
+      },
+      {
+        "command": "saarthiCodePilot.optimizeCode",
+        "title": "Saarthi CodePilot: Optimize Selected Code",
+        "category": "Saarthi CodePilot"
+      },
+      {
+        "command": "saarthiCodePilot.openPanel",
+        "title": "Saarthi CodePilot: Open Side Panel",
+        "category": "Saarthi CodePilot"
+      },
+      {
+        "command": "saarthiCodePilot.signIn",
+        "title": "Saarthi CodePilot: Sign in with Karya Saarthi",
+        "category": "Saarthi CodePilot"
+      },
+      {
+        "command": "saarthiCodePilot.sendFeedback",
+        "title": "Saarthi CodePilot: Send Feedback",
+        "category": "Saarthi CodePilot"
+      },
+      {
+        "command": "saarthiCodePilot.runAiDiagnostics",
+        "title": "Saarthi CodePilot: Run AI Diagnostics on Current File",
+        "category": "Saarthi CodePilot"
+      },
+      {
+        "command": "saarthiCodePilot.signOut",
+        "title": "Saarthi CodePilot: Sign Out",
+        "category": "Saarthi CodePilot"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "saarthiCodePilot.explainAndFix",
+          "when": "editorHasSelection",
+          "group": "saarthiCodePilot@1"
+        },
+        {
+          "command": "saarthiCodePilot.optimizeCode",
+          "when": "editorHasSelection",
+          "group": "saarthiCodePilot@2"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "saarthiCodePilot.explainAndFix",
+        "key": "ctrl+alt+s",
+        "mac": "cmd+alt+s",
+        "when": "editorTextFocus"
+      }
+    ],
+    "configuration": {
+      "title": "Saarthi CodePilot",
+      "properties": {
+        "saarthiCodePilot.apiBaseUrl": {
+          "type": "string",
+          "default": "http://localhost:4000",
+          "description": "Base URL for the Saarthi CodePilot Backend API."
+        },
+        "saarthiCodePilot.enableRealtimeDiagnostics": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show real-time red/yellow squiggly lines for logic errors."
+        },
+        "saarthiCodePilot.enableCodeOptimiser": {
+          "type": "boolean",
+          "default": true,
+          "description": "Highlight inefficient loops and optimizable code blocks."
+        },
+        "saarthiCodePilot.enableAiDiagnosticsOnSave": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically run AI-backed diagnostics into VS Code Problems on file save."
+        },
+        "saarthiCodePilot.sentryDsn": {
+          "type": "string",
+          "default": "",
+          "description": "Optional Sentry DSN for scrubbed crash monitoring."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "typecheck": "tsc --noEmit -p ./",
+    "test": "vitest run",
+    "package:vsix": "npx --yes @vscode/vsce package --out ../dist-packages/saarthi-codepilot-0.1.0.vsix"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "@types/vscode": "^1.90.0",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.7"
+  }
+}

@@ -1,0 +1,249 @@
+{
+  "info": {
+    "name": "Saarthi CodePilot API (Phase 5 Verification — Step 24)",
+    "description": "Complete API & <1.5s latency verification suite for Saarthi CodePilot Backend (Auth, Code Analyze Debug/Optimize, Karya Saarthi CRM Webhook, Feedback, Privacy Policy, Dashboard).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000" },
+    { "key": "jwtToken", "value": "" },
+    { "key": "clientId", "value": "postman-verify-001" }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response time < 1500ms', () => pm.expect(pm.response.responseTime).to.be.below(1500));",
+              "const json = pm.response.json();",
+              "pm.test('Healthy status', () => pm.expect(json.status).to.eql('ok'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "2. Analyze JS Off-by-One Bug",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response time < 1500ms', () => pm.expect(pm.response.responseTime).to.be.below(1500));",
+              "const json = pm.response.json();",
+              "pm.test('Strict 3-key JSON contract', () => {",
+              "  pm.expect(json).to.have.all.keys('explanation', 'fixed_code', 'best_practice', 'meta');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Client-Id", "value": "{{clientId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"function sum(arr) { let total = 0; for (let i = 0; i <= arr.length; i++) total += arr[i]; return total; }\",\n  \"errorMessage\": \"NaN returned for numeric array\",\n  \"language\": \"javascript\",\n  \"mode\": \"debug\"\n}"
+        },
+        "url": "{{baseUrl}}/api/code/analyze"
+      }
+    },
+    {
+      "name": "3. Analyze Python Mutable Default Bug",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response time < 1500ms', () => pm.expect(pm.response.responseTime).to.be.below(1500));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Client-Id", "value": "{{clientId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"def add_item(x, items=[]):\\n    items.append(x)\\n    return items\",\n  \"errorMessage\": \"Shared mutable list across calls\",\n  \"language\": \"python\",\n  \"mode\": \"debug\"\n}"
+        },
+        "url": "{{baseUrl}}/api/code/analyze"
+      }
+    },
+    {
+      "name": "4. Analyze C++ Null Pointer Dereference",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response time < 1500ms', () => pm.expect(pm.response.responseTime).to.be.below(1500));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Client-Id", "value": "{{clientId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"void show(int* ptr) { std::cout << *ptr; } // ptr may be nullptr\",\n  \"errorMessage\": \"SegmentationFault\",\n  \"language\": \"cpp\",\n  \"mode\": \"debug\"\n}"
+        },
+        "url": "{{baseUrl}}/api/code/analyze"
+      }
+    },
+    {
+      "name": "5. CRM Extension Signup Webhook (Unlocks Unlimited JWT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200 or 201', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+              "pm.test('Response time < 1500ms', () => pm.expect(pm.response.responseTime).to.be.below(1500));",
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('jwtToken', json.token);",
+              "pm.test('CRM Source & Interest mapped', () => {",
+              "  pm.expect(json.lead.source).to.eql('Saarthi CodePilot');",
+              "  pm.expect(json.lead.interest).to.eql('Tech/Development Services');",
+              "  pm.expect(json.lead.welcomeEmailTriggered).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "postman-crm-lead-001" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"Name\": \"Ananya Kulkarni\",\n  \"Email\": \"ananya.kulkarni@example.com\",\n  \"Phone\": \"+91 98200 12345\",\n  \"platform\": \"vscode\"\n}"
+        },
+        "url": "{{baseUrl}}/api/webhooks/extension-signup"
+      }
+    },
+    {
+      "name": "6. Authenticated Code Optimize (Unlimited Tier)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response time < 1500ms', () => pm.expect(pm.response.responseTime).to.be.below(1500));",
+              "pm.test('Authenticated unlimited', () => pm.expect(pm.response.json().meta.authenticated).to.eql(true));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"function findDuplicates(arr) { const out = []; for (let i = 0; i < arr.length; i++) for (let j = i + 1; j < arr.length; j++) if (arr[i] === arr[j]) out.push(arr[i]); return out; }\",\n  \"language\": \"javascript\",\n  \"mode\": \"optimize\"\n}"
+        },
+        "url": "{{baseUrl}}/api/code/analyze"
+      }
+    },
+    {
+      "name": "7. Submit Developer Feedback (Step 30)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201', () => pm.response.to.have.status(201));",
+              "pm.test('Response time < 1500ms', () => pm.expect(pm.response.responseTime).to.be.below(1500));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rating\": 5,\n  \"category\": \"accuracy\",\n  \"message\": \"Instant Python and JS fixes with clean explanations!\",\n  \"platform\": \"vscode\"\n}"
+        },
+        "url": "{{baseUrl}}/api/feedback"
+      }
+    },
+    {
+      "name": "8. Verify CRM Dashboard Overview",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response time < 1500ms', () => pm.expect(pm.response.responseTime).to.be.below(1500));",
+              "const json = pm.response.json();",
+              "pm.test('CRM Lead visible in dashboard', () => pm.expect(json.recentLeads.length).to.be.above(0));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/dashboard/overview"
+      }
+    },
+    {
+      "name": "9. Privacy Policy Page (Step 27)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Contains Karya Saarthi Privacy Policy', () => pm.expect(pm.response.text()).to.include('Saarthi CodePilot Privacy Policy'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/privacy"
+      }
+    }
+  ]
+}

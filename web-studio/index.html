@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="saarthi-navy" data-bg="aurora" data-surface="crisp">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saarthi CodePilot — AI Debugging &amp; Optimization Studio | Karya Saarthi</title>
+  <link rel="icon" type="image/png" href="/assets/brand-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/theme-sync.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to workbench</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="/assets/brand-logo.png" alt="Karya Saarthi Logo" class="brand-logo-img" width="40" height="40" />
+      <div>
+        <h1 class="brand-title">Saarthi CodePilot</h1>
+        <p class="brand-subtitle">Karya Saarthi Developer Studio</p>
+      </div>
+    </div>
+
+    <nav class="view-tabs" aria-label="Workspace views">
+      <button type="button" class="nav-tab is-active" data-view="studio" aria-selected="true">IDE Studio</button>
+      <button type="button" class="nav-tab" data-view="tools" aria-selected="false">Security &amp; Tools</button>
+      <button type="button" class="nav-tab" data-view="firebase" aria-selected="false">Firebase &amp; CRM</button>
+      <button type="button" class="nav-tab" data-view="extensions" aria-selected="false">VS Code &amp; Chrome</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button type="button" class="cmd-trigger-btn" id="open-cmd-btn" aria-label="Open Command Palette (Ctrl+K)">
+        <span class="cmd-trigger-label">Quick Jump</span>
+        <kbd class="cmd-kbd">Ctrl+K</kbd>
+      </button>
+
+      <div class="appearance-wrap">
+        <button type="button" class="appearance-trigger" id="appearance-btn" aria-expanded="false" aria-controls="appearance-popover">
+          <span class="active-swatch-dot" aria-hidden="true"></span>
+          <span>Appearance</span>
+        </button>
+
+        <div class="appearance-popover is-hidden" id="appearance-popover" role="dialog" aria-label="Theme and background settings">
+          <div class="popover-section">
+            <span class="popover-label">Brand Theme · 8 Themes (Ctrl+Shift+T)</span>
+            <div class="theme-cards-grid">
+              <button type="button" class="theme-card-btn" data-theme-choice="saarthi-navy" aria-pressed="true">
+                <span class="swatch-chip swatch-navy"></span><span>Navy &amp; Teal</span>
+              </button>
+              <button type="button" class="theme-card-btn" data-theme-choice="karya-daylight" aria-pressed="false">
+                <span class="swatch-chip swatch-daylight"></span><span>Daylight</span>
+              </button>
+              <button type="button" class="theme-card-btn" data-theme-choice="saffron-indigo" aria-pressed="false">
+                <span class="swatch-chip swatch-saffron"></span><span>Saffron Craft</span>
+              </button>
+              <button type="button" class="theme-card-btn" data-theme-choice="emerald-nocturne" aria-pressed="false">
+                <span class="swatch-chip swatch-emerald"></span><span>Emerald</span>
+              </button>
+              <button type="button" class="theme-card-btn" data-theme-choice="arctic-frost" aria-pressed="false">
+                <span class="swatch-chip swatch-arctic"></span><span>Arctic Frost</span>
+              </button>
+              <button type="button" class="theme-card-btn" data-theme-choice="sunset-copper" aria-pressed="false">
+                <span class="swatch-chip swatch-copper"></span><span>Sunset Copper</span>
+              </button>
+              <button type="button" class="theme-card-btn" data-theme-choice="nordic-slate" aria-pressed="false">
+                <span class="swatch-chip swatch-nordic"></span><span>Nordic Slate</span>
+              </button>
+              <button type="button" class="theme-card-btn" data-theme-choice="warm-parchment" aria-pressed="false">
+                <span class="swatch-chip swatch-parchment"></span><span>Parchment</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="popover-section">
+            <span class="popover-label">Canvas Background</span>
+            <div class="bg-pills-grid">
+              <button type="button" class="bg-pill-btn" data-bg-choice="aurora" aria-pressed="true">Aurora</button>
+              <button type="button" class="bg-pill-btn" data-bg-choice="blueprint" aria-pressed="false">Blueprint</button>
+              <button type="button" class="bg-pill-btn" data-bg-choice="dots" aria-pressed="false">Dots</button>
+              <button type="button" class="bg-pill-btn" data-bg-choice="mesh" aria-pressed="false">Mesh</button>
+              <button type="button" class="bg-pill-btn" data-bg-choice="clean" aria-pressed="false">Clean</button>
+            </div>
+          </div>
+
+          <div class="popover-section">
+            <span class="popover-label">Panel Surface</span>
+            <div class="bg-pills-grid">
+              <button type="button" class="bg-pill-btn" data-surface-choice="crisp" aria-pressed="true">Crisp Solid</button>
+              <button type="button" class="bg-pill-btn" data-surface-choice="glass" aria-pressed="false">Frosted Glass</button>
+            </div>
+          </div>
+
+          <div class="popover-section">
+            <span class="popover-label">Editor Font Size</span>
+            <div class="bg-pills-grid">
+              <button type="button" class="bg-pill-btn" data-font-size="13px" aria-pressed="false">13px</button>
+              <button type="button" class="bg-pill-btn" data-font-size="14px" aria-pressed="true">14px</button>
+              <button type="button" class="bg-pill-btn" data-font-size="15px" aria-pressed="false">15px</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quota-pill" id="quota-pill" role="status" aria-live="polite">
+        <span class="status-dot" id="quota-dot" aria-hidden="true"></span>
+        <span id="quota-text">3/3 free fixes today</span>
+      </div>
+      <button type="button" class="btn btn-teal" id="open-auth-btn">Sign in with Karya Saarthi</button>
+      <button type="button" class="btn btn-ghost is-hidden" id="sign-out-btn">Sign out</button>
+    </div>
+  </header>
+
+  <main id="main-content" class="workspace">
+    <!-- VIEW 1: INTERACTIVE IDE WORKBENCH -->
+    <section id="view-studio" class="view-panel is-active" aria-label="Interactive debugging workbench">
+      <div class="workbench-grid">
+        <!-- Left Editor Column -->
+        <div class="pane editor-pane">
+          <div class="editor-tabbar">
+            <div class="editor-file-tab">
+              <span class="window-dots" aria-hidden="true">
+                <span class="wd-r"></span><span class="wd-y"></span><span class="wd-g"></span>
+              </span>
+              <span id="editor-filename">sumOrderTotals.js</span>
+            </div>
+            <button type="button" class="btn btn-subtle btn-sm" id="next-sample-btn">Next Sample</button>
+          </div>
+
+          <div class="pane-toolbar">
+            <div class="toolbar-group">
+              <label class="sr-only" for="preset-select">Load sample code</label>
+              <select id="preset-select" class="control-select" aria-label="Load sample code">
+                <optgroup label="JavaScript &amp; TypeScript">
+                  <option value="js-offbyone">JS: Off-by-one loop bug (NaN)</option>
+                  <option value="js-optimizer">JS: O(n²) duplicate scan (Optimiser)</option>
+                  <option value="js-condassign">JS: Assignment inside if-condition</option>
+                  <option value="js-missing-await">JS: Missing await on async fetch</option>
+                  <option value="js-shallow-copy">JS: Shallow copy mutating shared state</option>
+                  <option value="js-regex-loop">JS: RegExp allocated in hot loop (Optimiser)</option>
+                  <option value="ts-null-guard">TS: Unsafe null dereference on profile</option>
+                </optgroup>
+                <optgroup label="Python">
+                  <option value="py-mutable">Python: Mutable default list bug</option>
+                  <option value="py-zerodiv">Python: ZeroDivisionError on empty list</option>
+                  <option value="py-list-lookup">Python: O(n²) list lookup in loop (Optimiser)</option>
+                  <option value="py-file-leak">Python: Unclosed file handle (missing with)</option>
+                </optgroup>
+                <optgroup label="C++ &amp; Java">
+                  <option value="cpp-nullptr">C++: Null pointer dereference</option>
+                  <option value="cpp-vec-oob">C++: Vector out-of-bounds (&lt;= vec.size())</option>
+                  <option value="java-string-eq">Java: String == instead of .equals()</option>
+                </optgroup>
+                <optgroup label="Security &amp; Sanitisation">
+                  <option value="js-secret">Security: Leaked Groq key + XSS</option>
+                  <option value="sql-injection">Security: SQL string concatenation injection</option>
+                </optgroup>
+              </select>
+
+              <label class="sr-only" for="language-select">Language</label>
+              <select id="language-select" class="control-select" aria-label="Programming language">
+                <option value="javascript">JavaScript</option>
+                <option value="typescript">TypeScript</option>
+                <option value="python">Python</option>
+                <option value="cpp">C++</option>
+                <option value="java">Java</option>
+              </select>
+            </div>
+
+            <div class="mode-switch" role="group" aria-label="Analysis mode">
+              <button type="button" class="mode-btn is-active" data-mode="debug">Debug</button>
+              <button type="button" class="mode-btn" data-mode="optimize">Optimize</button>
+              <button type="button" class="mode-btn" data-mode="diagnostics">Logic Check</button>
+            </div>
+          </div>
+
+          <div class="editor-shell">
+            <div class="line-gutter" id="line-gutter" aria-hidden="true">1</div>
+            <div class="editor-stack">
+              <pre class="code-highlight" id="code-highlight" aria-hidden="true"></pre>
+              <textarea
+                id="code-input"
+                class="code-textarea"
+                spellcheck="false"
+                aria-label="Source code editor"
+                rows="13"
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Live Code Health Score & Quick Utilities Bar -->
+          <div class="health-bar">
+            <div class="health-metrics">
+              <span class="health-meter">
+                <span class="health-score-badge" id="health-score-badge">Health: 100/100</span>
+                <span class="health-track" aria-hidden="true"><span class="health-fill" id="health-fill"></span></span>
+              </span>
+              <span id="complexity-badge">Complexity: O(n)</span>
+              <span id="editor-size-badge">0 lines · 0 chars</span>
+            </div>
+            <div class="editor-quick-actions">
+              <button type="button" class="btn btn-subtle btn-sm" id="format-code-btn">Format</button>
+              <button type="button" class="btn btn-subtle btn-sm" id="reset-preset-btn">Reset</button>
+              <button type="button" class="btn btn-subtle btn-sm" id="download-code-btn">Download</button>
+            </div>
+          </div>
+
+          <!-- Real-time Inline Diagnostics Bar -->
+          <div class="diagnostics-strip" id="diagnostics-strip" aria-live="polite">
+            <div class="diagnostics-header">
+              <span class="diagnostics-title">Real-time logic &amp; optimizer scan</span>
+              <span class="diagnostics-counts" id="diagnostics-counts">0 issues</span>
+            </div>
+            <ul class="diagnostics-list" id="diagnostics-list"></ul>
+          </div>
+
+          <div class="terminal-bar">
+            <label for="error-input" class="field-label">
+              <span>Terminal error output (optional)</span>
+              <span class="kbd-hint">Ctrl+Enter: Explain &amp; Fix</span>
+            </label>
+            <div class="terminal-row">
+              <input
+                id="error-input"
+                type="text"
+                class="text-input mono"
+                placeholder="e.g. TypeError: Cannot read properties of undefined (reading 'length')"
+              />
+              <button type="button" class="btn btn-teal btn-primary-action" id="analyze-btn">
+                Explain &amp; Fix
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Saarthi Side Panel -->
+        <aside class="pane assistant-pane" aria-label="Saarthi CodePilot AI side panel">
+          <div class="assistant-header">
+            <div>
+              <h2 class="pane-heading">Saarthi Side Panel</h2>
+              <p class="pane-subtext" id="panel-status">Inspecting code with Groq Llama-3 primary &amp; Gemini fallback</p>
+            </div>
+            <span class="provider-badge" id="provider-badge">Ready</span>
+          </div>
+
+          <div class="alert-banner is-hidden" id="quota-alert" role="alert">
+            <div class="alert-content">
+              <strong>Daily free limit reached (3/3)</strong>
+              <p>Sign in with Karya Saarthi to unlock unlimited AI debugging fixes and sync your history.</p>
+            </div>
+            <button type="button" class="btn btn-teal" id="quota-signin-btn">Sign in now</button>
+          </div>
+
+          <div class="error-banner is-hidden" id="api-error-banner" role="alert"></div>
+
+          <div class="skeleton-stack is-hidden" id="loading-skeleton" role="status" aria-busy="true" aria-label="Analyzing code">
+            <div class="skeleton-line w-60"></div>
+            <div class="skeleton-block"></div>
+            <div class="skeleton-line w-40"></div>
+            <div class="skeleton-block tall"></div>
+          </div>
+
+          <div class="empty-panel" id="empty-result">
+            <h3>Ready to inspect your code</h3>
+            <p>Notice the live wavy underline inside the editor. Click <strong>Explain &amp; Fix</strong> or press <code>Ctrl+Enter</code> to get a root-cause explanation, line-by-line diff, corrected code, and best practice.</p>
+            <div class="quick-hints">
+              <span class="hint-chip err-chip">Red squiggle: logic bug</span>
+              <span class="hint-chip warn-chip">Amber squiggle: loop optimization</span>
+            </div>
+          </div>
+
+          <div class="result-stack is-hidden" id="result-stack">
+            <section class="result-block">
+              <div class="result-block-head">
+                <h3>Explanation</h3>
+                <span class="meta-pill" id="meta-error-type">LogicError</span>
+              </div>
+              <p id="result-explanation" class="result-prose"></p>
+            </section>
+
+            <section class="result-block">
+              <div class="result-block-head">
+                <div class="mode-switch" role="group" aria-label="Code output view">
+                  <button type="button" class="mode-btn is-active" data-output-view="fixed" id="tab-fixed-view">Fixed Code</button>
+                  <button type="button" class="mode-btn" data-output-view="diff" id="tab-diff-view">Diff View</button>
+                </div>
+                <div class="result-actions">
+                  <button type="button" class="btn btn-subtle btn-sm" id="copy-code-btn">Copy</button>
+                  <button type="button" class="btn btn-subtle btn-sm" id="download-fixed-btn">Save File</button>
+                  <button type="button" class="btn btn-ghost btn-sm is-hidden" id="undo-fix-btn">Undo Fix</button>
+                  <button type="button" class="btn btn-teal-outline btn-sm" id="apply-code-btn">Apply Fix</button>
+                </div>
+              </div>
+              <pre class="code-output" id="fixed-code-wrap"><code id="result-fixed-code"></code></pre>
+              <div class="diff-view is-hidden" id="diff-code-wrap" aria-label="Line-by-line diff"></div>
+            </section>
+
+            <section class="result-block">
+              <div class="result-block-head">
+                <h3>Best practice</h3>
+              </div>
+              <p id="result-best-practice" class="result-prose"></p>
+            </section>
+
+            <div class="telemetry-row" id="telemetry-row">
+              <span id="telemetry-provider">Provider: groq</span>
+              <span id="telemetry-latency">Latency: 0 ms</span>
+              <span id="telemetry-redacted" class="is-hidden">Secrets redacted</span>
+            </div>
+          </div>
+
+          <div class="history-drawer is-hidden" id="history-drawer">
+            <div class="history-head">
+              <h3>Recent Fixes (Session)</h3>
+              <button type="button" class="btn btn-ghost btn-sm" id="clear-history-btn">Clear</button>
+            </div>
+            <ul class="history-list" id="history-list"></ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW 2: SECURITY SECRET SCANNER & DEVELOPER INSTALL HUB -->
+    <section id="view-tools" class="view-panel" aria-label="Security scanner and quick install tools">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Security Secret Scanner &amp; Developer Hub</h2>
+          <p class="section-lead">Test Step 12 secret redaction and XSS sanitization offline before pushing code, or install the packaged VS Code and Chrome extensions.</p>
+        </div>
+      </div>
+
+      <div class="tools-grid">
+        <div class="pane data-pane">
+          <div class="pane-header-row">
+            <h3>Secret Leak &amp; XSS Redactor</h3>
+            <span class="meta-pill" id="scanner-status-pill">0 secrets found</span>
+          </div>
+          <div class="scanner-samples">
+            <button type="button" class="btn btn-subtle btn-sm scanner-sample-btn" data-scan-preset="api-keys">Groq + Gemini + Bearer</button>
+            <button type="button" class="btn btn-subtle btn-sm scanner-sample-btn" data-scan-preset="aws-env">AWS + .env Secrets</button>
+            <button type="button" class="btn btn-subtle btn-sm scanner-sample-btn" data-scan-preset="xss-html">XSS &amp; Script Injection</button>
+            <button type="button" class="btn btn-ghost btn-sm scanner-sample-btn" data-scan-preset="clear">Clear</button>
+          </div>
+          <label for="secret-scan-input" class="field-label">Paste code, logs, or .env snippets</label>
+          <textarea
+            id="secret-scan-input"
+            class="scanner-textarea"
+            spellcheck="false"
+          >const groq = "gsk_exampleLeakedKey1234567890";
+const gemini = "AIzaSyExampleKeyValue12345678901234";
+const auth = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9";
+const html = "&lt;script&gt;alert('xss')&lt;/script&gt;";</textarea>
+
+          <div class="threat-chips" id="scanner-threat-chips" aria-live="polite"></div>
+
+          <div class="scanner-output-head">
+            <span class="scanner-output-title">Sanitised Output</span>
+            <button type="button" class="btn btn-teal btn-sm" id="copy-redacted-btn">Copy Redacted Output</button>
+          </div>
+          <pre class="code-output"><code id="secret-scan-output"></code></pre>
+        </div>
+
+        <div class="pane data-pane">
+          <div class="pane-header-row">
+            <h3>Install &amp; Deploy Commands</h3>
+            <span class="meta-pill">30/30 Ready</span>
+          </div>
+
+          <div class="command-card">
+            <div class="command-card-head">
+              <strong>1. Install VS Code Extension (.vsix)</strong>
+              <button type="button" class="btn btn-subtle btn-sm copy-cmd-btn" data-copy-cmd="code --install-extension dist-packages/saarthi-codepilot-0.1.0.vsix">Copy</button>
+            </div>
+            <pre class="command-snippet">$ code --install-extension dist-packages/saarthi-codepilot-0.1.0.vsix</pre>
+          </div>
+
+          <div class="command-card">
+            <div class="command-card-head">
+              <strong>2. Load Chrome Extension (Manifest V3)</strong>
+              <button type="button" class="btn btn-subtle btn-sm copy-cmd-btn" data-copy-cmd="chrome://extensions -> Developer mode -> Load unpacked -> frontend-chrome/">Copy</button>
+            </div>
+            <pre class="command-snippet">chrome://extensions -&gt; Developer mode -&gt; Load unpacked -&gt; frontend-chrome/</pre>
+          </div>
+
+          <div class="command-card">
+            <div class="command-card-head">
+              <strong>3. Deploy Firebase Firestore Rules &amp; Indexes</strong>
+              <button type="button" class="btn btn-subtle btn-sm copy-cmd-btn" data-copy-cmd="npx firebase-tools deploy --only firestore:rules,firestore:indexes">Copy</button>
+            </div>
+            <pre class="command-snippet">$ npx firebase-tools deploy --only firestore:rules,firestore:indexes</pre>
+          </div>
+
+          <div class="command-card">
+            <div class="command-card-head">
+              <strong>4. Run Full Monorepo Verification Suite</strong>
+              <button type="button" class="btn btn-subtle btn-sm copy-cmd-btn" data-copy-cmd="npm run verify">Copy</button>
+            </div>
+            <pre class="command-snippet">$ npm run verify</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: FIREBASE FIRESTORE & KARYA SAARTHI CRM -->
+    <section id="view-firebase" class="view-panel" aria-label="Firebase Firestore and CRM telemetry">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Firebase Firestore &amp; Karya Saarthi CRM</h2>
+          <p class="section-lead">Live persistence monitor for <code>users</code>, <code>code_logs</code>, <code>crm_leads</code>, and <code>feedback</code> collections protected by <code>firestore.rules</code>.</p>
+        </div>
+        <button type="button" class="btn btn-subtle" id="refresh-dashboard-btn">Refresh live data</button>
+      </div>
+
+      <div class="metrics-strip">
+        <div class="metric-cell">
+          <span class="metric-label">Active storage engine</span>
+          <strong class="metric-value" id="stat-storage">memory</strong>
+          <span class="metric-note" id="stat-project">Project: saarthi-codepilot-dev</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">Developer accounts</span>
+          <strong class="metric-value" id="stat-users">0</strong>
+          <span class="metric-note">Collection: users</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">AI analyses logged</span>
+          <strong class="metric-value" id="stat-analyses">0</strong>
+          <span class="metric-note" id="stat-latency">Avg latency: 0 ms</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">CRM leads synced</span>
+          <strong class="metric-value" id="stat-leads">0</strong>
+          <span class="metric-note">Source: Saarthi CodePilot</span>
+        </div>
+      </div>
+
+      <div class="collections-strip" aria-label="Firestore collections protected by firestore.rules">
+        <strong>Firestore Schema (<code>firestore.rules</code>):</strong>
+        <span class="collection-pill">users</span>
+        <span class="collection-pill">code_logs</span>
+        <span class="collection-pill">crm_leads</span>
+        <span class="collection-pill">feedback</span>
+        <span class="collection-pill">crm_idempotency</span>
+        <span class="collection-pill">user_emails</span>
+      </div>
+
+      <div class="data-grid">
+        <div class="pane data-pane">
+          <div class="pane-header-row">
+            <h3>Karya Saarthi CRM Leads (<code>crm_leads</code>)</h3>
+            <span class="meta-pill">Interest: Tech/Development Services</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Developer</th>
+                  <th>Contact</th>
+                  <th>Source</th>
+                  <th>Sync status</th>
+                  <th>Welcome email</th>
+                </tr>
+              </thead>
+              <tbody id="crm-leads-tbody">
+                <tr><td colspan="5" class="empty-cell">No extension leads synced yet. Sign up via the modal to trigger a live CRM sync.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="pane data-pane">
+          <div class="pane-header-row">
+            <h3>Recent Sanitized Code Logs (<code>code_logs</code>)</h3>
+            <span class="meta-pill">Secrets auto-redacted</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Language / Mode</th>
+                  <th>Error Type</th>
+                  <th>Provider</th>
+                  <th>Latency</th>
+                  <th>Snippet Preview</th>
+                </tr>
+              </thead>
+              <tbody id="code-logs-tbody">
+                <tr><td colspan="5" class="empty-cell">Run Explain &amp; Fix in IDE Studio to record live analysis logs.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="pane data-pane">
+          <div class="pane-header-row">
+            <h3>Developer Feedback Loop (<code>feedback</code>)</h3>
+            <span class="meta-pill" id="sentry-status-pill">Sentry Ready</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Rating</th>
+                  <th>Category</th>
+                  <th>Surface</th>
+                  <th>Review / Suggestion</th>
+                </tr>
+              </thead>
+              <tbody id="feedback-tbody">
+                <tr><td colspan="4" class="empty-cell">No feedback submitted yet. Use Feedback in the status bar below.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: PHASE 3 (VS CODE) & PHASE 4 (CHROME WEB IDE) LIVE PREVIEWS -->
+    <section id="view-extensions" class="view-panel" aria-label="VS Code and Chrome extension previews">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Phase 3 &amp; Phase 4 Extension Surfaces</h2>
+          <p class="section-lead">Interactive simulation of the VS Code sidebar webview (<code>frontend-vscode/</code>) and the Chrome Manifest V3 Web IDE overlay (<code>frontend-chrome/</code>).</p>
+        </div>
+      </div>
+
+      <div class="extensions-grid">
+        <article class="pane ext-pane">
+          <div class="pane-header-row">
+            <h3>Phase 3: VS Code Extension (<code>frontend-vscode</code>)</h3>
+            <span class="meta-pill">Packaged (.vsix)</span>
+          </div>
+          <div class="ide-frame">
+            <div class="ide-titlebar">
+              <span class="ide-title-left">
+                <span class="window-dots" aria-hidden="true"><span class="wd-r"></span><span class="wd-y"></span><span class="wd-g"></span></span>
+                <span>saarthi-codepilot — Visual Studio Code</span>
+              </span>
+              <span class="meta-pill">v0.1.0</span>
+            </div>
+            <div class="vscode-body">
+              <div class="vscode-activitybar" aria-hidden="true">
+                <span class="activity-item is-active">SC</span>
+                <span class="activity-item">EX</span>
+                <span class="activity-item">DB</span>
+              </div>
+              <div class="vscode-sidebar">
+                <div class="vscode-sidebar-head">
+                  <span>SAARTHI CODEPILOT</span>
+                  <span>3/3 Free</span>
+                </div>
+                <p class="vscode-note">Hover over red/yellow diagnostics to launch <strong>Explain &amp; Fix</strong> or press <kbd>Ctrl+Alt+S</kbd>.</p>
+                <div class="vscode-diag-card">
+                  <span class="diag-tag">Logic Error · Line 3</span>
+                  <p><code>i &lt;= arr.length</code> reads out-of-bounds index.</p>
+                  <div class="vscode-diag-actions">
+                    <button type="button" class="btn btn-teal btn-sm" id="vscode-demo-trigger">Explain &amp; Fix in Studio</button>
+                    <button type="button" class="btn btn-subtle btn-sm" id="vscode-opt-trigger">Optimize Sample</button>
+                  </div>
+                </div>
+                <ul class="feature-checklist">
+                  <li>DiagnosticCollection red &amp; yellow squiggles + AI scan</li>
+                  <li>Live integrated terminal error capture</li>
+                  <li>Hover &amp; Quick Fix CodeActionProvider</li>
+                  <li>Real Sentry HTTP envelope telemetry + Feedback</li>
+                </ul>
+              </div>
+            </div>
+            <div class="vscode-statusbar">
+              <span>Saarthi CodePilot: Active</span>
+              <span>JavaScript · UTF-8</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="pane ext-pane">
+          <div class="pane-header-row">
+            <h3>Phase 4: Chrome Extension (<code>frontend-chrome</code>)</h3>
+            <span class="meta-pill">Manifest V3 · Zipped</span>
+          </div>
+          <div class="ide-frame" id="webide-simulator">
+            <div class="ide-titlebar">
+              <span class="ide-title-left">
+                <span class="window-dots" aria-hidden="true"><span class="wd-r"></span><span class="wd-y"></span><span class="wd-g"></span></span>
+                <span id="sim-url-label">https://github.dev/karyasaarthi/demo/checkout.js</span>
+              </span>
+              <span class="meta-pill" id="sim-dom-label">Monaco DOM</span>
+            </div>
+            <div class="webide-body">
+              <div class="webide-tabs">
+                <div class="mode-switch" role="group" aria-label="Web IDE simulator switch">
+                  <button type="button" class="mode-btn is-active" data-sim-ide="github">GitHub.dev (JS)</button>
+                  <button type="button" class="mode-btn" data-sim-ide="replit">Replit (Python)</button>
+                </div>
+                <span class="kbd-hint">Click Ask Saarthi →</span>
+              </div>
+              <div class="monaco-editor" id="simulated-monaco-lines">
+                <div class="sim-line"><span class="sim-ln">1</span><span class="view-line">function totalCart(prices) {</span></div>
+                <div class="sim-line"><span class="sim-ln">2</span><span class="view-line">  let sum = 0;</span></div>
+                <div class="sim-line is-buggy"><span class="sim-ln">3</span><span class="view-line">  for (let i = 0; i &lt;= prices.length; i++) sum += prices[i];</span></div>
+                <div class="sim-line"><span class="sim-ln">4</span><span class="view-line">  return sum;</span></div>
+                <div class="sim-line"><span class="sim-ln">5</span><span class="view-line">}</span></div>
+              </div>
+              <button type="button" class="floating-ask-saarthi" id="chrome-ask-saarthi-btn">
+                Ask Saarthi
+              </button>
+              <div class="chrome-overlay is-hidden" id="chrome-overlay-popup" role="region" aria-label="Ask Saarthi floating response">
+                <div class="chrome-overlay-head">
+                  <strong>Saarthi CodePilot Overlay</strong>
+                  <button type="button" class="icon-close" id="chrome-overlay-close" aria-label="Close overlay">&times;</button>
+                </div>
+                <p id="chrome-overlay-explanation" class="result-prose"></p>
+                <pre class="code-output compact"><code id="chrome-overlay-code"></code></pre>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="studio-footer">
+    <div class="footer-status-group">
+      <span class="api-health-pill" id="api-health-pill" role="status" aria-live="polite">
+        <span class="health-dot" id="api-health-dot" aria-hidden="true"></span>
+        <span id="api-health-text">Checking API…</span>
+      </span>
+      <span class="footer-divider" aria-hidden="true">·</span>
+      <span>Saarthi CodePilot v0.1.0 · Groq Llama-3 → Gemini</span>
+    </div>
+    <div class="footer-links">
+      <button type="button" class="footer-theme-pill" id="footer-theme-btn" title="Open Appearance settings">Theme: Navy &amp; Teal</button>
+      <button type="button" class="footer-link-btn" id="footer-cmd-btn">Command Palette (Ctrl+K)</button>
+      <button type="button" class="footer-link-btn" id="open-shortcuts-btn">Shortcuts (?)</button>
+      <button type="button" class="footer-link-btn" id="open-feedback-btn">Send Feedback</button>
+      <a href="/privacy" class="footer-link-btn">Privacy Policy</a>
+    </div>
+  </footer>
+
+  <!-- Sign in / Sign up with Karya Saarthi Dialog -->
+  <div class="modal-backdrop is-hidden" id="auth-modal-backdrop" role="presentation">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+      <div class="modal-header">
+        <div>
+          <h2 id="auth-modal-title">Sign in with Karya Saarthi</h2>
+          <p class="modal-subtitle">Unlock unlimited AI debugging fixes &amp; sync your profile with Karya Saarthi.</p>
+        </div>
+        <button type="button" class="icon-close" id="close-auth-btn" aria-label="Close sign in dialog">&times;</button>
+      </div>
+
+      <div class="modal-tabs" role="tablist">
+        <button type="button" class="modal-tab is-active" data-auth-tab="signup" role="tab" aria-selected="true">Sign Up (Unlock Unlimited)</button>
+        <button type="button" class="modal-tab" data-auth-tab="login" role="tab" aria-selected="false">Log In</button>
+      </div>
+
+      <form id="signup-form" class="auth-form">
+        <div class="form-field">
+          <label for="signup-name">Full name</label>
+          <input id="signup-name" name="name" type="text" required placeholder="Aarav Sharma" autocomplete="name" />
+        </div>
+        <div class="form-field">
+          <label for="signup-email">Work or developer email</label>
+          <input id="signup-email" name="email" type="email" required placeholder="aarav@devstudio.io" autocomplete="email" />
+        </div>
+        <div class="form-field">
+          <label for="signup-phone">Phone number</label>
+          <input id="signup-phone" name="phone" type="tel" required placeholder="+91 98765 43210" autocomplete="tel" />
+        </div>
+        <div class="form-field">
+          <label for="signup-password">Password (optional for quick extension signup)</label>
+          <input id="signup-password" name="password" type="password" minlength="8" placeholder="Minimum 8 characters" autocomplete="new-password" />
+        </div>
+        <div class="form-error is-hidden" id="signup-error" role="alert"></div>
+        <button type="submit" class="btn btn-teal btn-full" id="signup-submit-btn">Create Account &amp; Unlock Unlimited</button>
+      </form>
+
+      <form id="login-form" class="auth-form is-hidden">
+        <div class="form-field">
+          <label for="login-email">Email</label>
+          <input id="login-email" name="email" type="email" required placeholder="aarav@devstudio.io" autocomplete="email" />
+        </div>
+        <div class="form-field">
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" required placeholder="Enter password" autocomplete="current-password" />
+        </div>
+        <div class="form-error is-hidden" id="login-error" role="alert"></div>
+        <button type="submit" class="btn btn-teal btn-full" id="login-submit-btn">Log In</button>
+      </form>
+
+      <div class="welcome-preview is-hidden" id="welcome-email-card" role="status" aria-live="polite">
+        <strong>Synced to Karya Saarthi CRM</strong>
+        <p id="welcome-email-text"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Developer Feedback Dialog -->
+  <div class="modal-backdrop is-hidden" id="feedback-modal-backdrop" role="presentation">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="feedback-modal-title">
+      <div class="modal-header">
+        <div>
+          <h2 id="feedback-modal-title">Send Feedback to Karya Saarthi</h2>
+          <p class="modal-subtitle">Share bug reports, AI accuracy notes, or feature ideas.</p>
+        </div>
+        <button type="button" class="icon-close" id="close-feedback-btn" aria-label="Close feedback dialog">&times;</button>
+      </div>
+      <form id="feedback-form" class="auth-form">
+        <div class="form-field">
+          <label for="feedback-rating">Rating (1–5)</label>
+          <select id="feedback-rating" name="rating" class="control-select">
+            <option value="5">5 — Excellent</option>
+            <option value="4">4 — Helpful</option>
+            <option value="3">3 — Good</option>
+            <option value="2">2 — Needs work</option>
+            <option value="1">1 — Issue encountered</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="feedback-category">Category</label>
+          <select id="feedback-category" name="category" class="control-select">
+            <option value="accuracy">AI Fix Accuracy</option>
+            <option value="ux">UI / UX</option>
+            <option value="feature">Feature Request</option>
+            <option value="bug">Bug Report</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="feedback-message">Your review or suggestion</label>
+          <textarea id="feedback-message" name="message" rows="3" required minlength="3" placeholder="Tell us what worked well or what we should improve..." class="text-input"></textarea>
+        </div>
+        <div class="form-error is-hidden" id="feedback-error" role="alert"></div>
+        <button type="submit" class="btn btn-teal btn-full">Submit Feedback</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Dialog -->
+  <div class="modal-backdrop is-hidden" id="shortcuts-modal-backdrop" role="presentation">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcuts-modal-title">
+      <div class="modal-header">
+        <div>
+          <h2 id="shortcuts-modal-title">Keyboard Shortcuts</h2>
+          <p class="modal-subtitle">Navigate Saarthi CodePilot faster from the keyboard.</p>
+        </div>
+        <button type="button" class="icon-close" id="close-shortcuts-btn" aria-label="Close shortcuts dialog">&times;</button>
+      </div>
+      <ul class="shortcut-list">
+        <li><span>Open Command Palette</span><kbd>Ctrl + K</kbd></li>
+        <li><span>Run Explain &amp; Fix</span><kbd>Ctrl + Enter</kbd></li>
+        <li><span>Run Code Optimiser</span><kbd>Ctrl + Shift + O</kbd></li>
+        <li><span>Cycle Brand Theme</span><kbd>Ctrl + Shift + T</kbd></li>
+        <li><span>Open Shortcuts Help</span><kbd>?</kbd></li>
+        <li><span>Close Open Modal / Popover</span><kbd>Esc</kbd></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Command Palette Dialog (Ctrl+K) -->
+  <div class="modal-backdrop is-hidden" id="cmd-modal-backdrop" role="presentation">
+    <div class="modal-dialog cmd-dialog" role="dialog" aria-modal="true" aria-labelledby="cmd-modal-title">
+      <h2 id="cmd-modal-title" class="sr-only">Command Palette</h2>
+      <div class="cmd-search-wrap">
+        <input
+          id="cmd-search-input"
+          type="text"
+          class="cmd-input"
+          placeholder="Jump to theme, background, 16 code samples, or action…"
+          autocomplete="off"
+          aria-label="Search commands, themes, and code samples"
+        />
+        <kbd class="cmd-kbd">Esc</kbd>
+      </div>
+      <div class="cmd-list" id="cmd-results-list" role="listbox" aria-label="Matching commands"></div>
+      <div class="cmd-footer-hint">
+        <span><kbd>↑</kbd><kbd>↓</kbd> navigate · <kbd>Enter</kbd> select</span>
+        <span id="cmd-count-label">0 commands</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast is-hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/diagnostics.js"></script>
+  <script src="/highlighter.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

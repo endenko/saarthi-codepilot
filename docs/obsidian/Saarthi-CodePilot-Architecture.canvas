@@ -1,0 +1,256 @@
+{
+  "nodes": [
+    {
+      "id": "a100000000000001",
+      "type": "group",
+      "x": -80,
+      "y": -60,
+      "width": 380,
+      "height": 640,
+      "label": "Client Surfaces (Navy & Teal)",
+      "color": "#0B1F3A"
+    },
+    {
+      "id": "a100000000000002",
+      "type": "group",
+      "x": 380,
+      "y": -60,
+      "width": 440,
+      "height": 540,
+      "label": "Backend API Core (Express + TypeScript)",
+      "color": "#14B8A6"
+    },
+    {
+      "id": "a100000000000003",
+      "type": "group",
+      "x": 900,
+      "y": -60,
+      "width": 380,
+      "height": 230,
+      "label": "AI Inference & Fallback",
+      "color": "6"
+    },
+    {
+      "id": "a100000000000004",
+      "type": "group",
+      "x": 900,
+      "y": 210,
+      "width": 380,
+      "height": 430,
+      "label": "Firebase Firestore, Quota & CRM",
+      "color": "4"
+    },
+    {
+      "id": "b200000000000001",
+      "type": "text",
+      "x": -40,
+      "y": 0,
+      "width": 300,
+      "height": 170,
+      "color": "#14B8A6",
+      "text": "### VS Code Extension (Phase 3)\n`frontend-vscode/`\n- Real-time logic squiggles\n- Hover **Explain & Fix**\n- Code Optimiser\n- Sign in with Karya Saarthi"
+    },
+    {
+      "id": "b200000000000002",
+      "type": "text",
+      "x": -40,
+      "y": 200,
+      "width": 300,
+      "height": 170,
+      "color": "5",
+      "text": "### Chrome Extension (Phase 4)\n`frontend-chrome/`\n- Manifest V3 (Replit & GitHub.dev)\n- Monaco & CodeMirror DOM scraper\n- Shadow DOM **Ask Saarthi** overlay"
+    },
+    {
+      "id": "b200000000000011",
+      "type": "text",
+      "x": -40,
+      "y": 400,
+      "width": 300,
+      "height": 150,
+      "color": "#14B8A6",
+      "text": "### Web Studio (localhost:4000)\n`web-studio/`\n- Live IDE Debugger & Optimiser\n- Firebase & CRM Inspector\n- Phase 3 & 4 Interactive Previews"
+    },
+    {
+      "id": "b200000000000003",
+      "type": "text",
+      "x": 420,
+      "y": 0,
+      "width": 360,
+      "height": 120,
+      "color": "2",
+      "text": "### Security & Auth Middleware\n- Helmet CSP + CORS allowlist\n- Secret redaction & script sanitizer\n- HS256 JWT (`optionalAuth` / `requireAuth`)"
+    },
+    {
+      "id": "b200000000000004",
+      "type": "text",
+      "x": 420,
+      "y": 150,
+      "width": 360,
+      "height": 120,
+      "color": "#14B8A6",
+      "text": "### Debug Endpoint\n`POST /api/code/analyze`\n- Strict 3-key JSON prompt\n- `explanation`, `fixed_code`, `best_practice`"
+    },
+    {
+      "id": "b200000000000005",
+      "type": "text",
+      "x": 420,
+      "y": 300,
+      "width": 360,
+      "height": 140,
+      "color": "3",
+      "text": "### CRM Webhooks & Dashboard\n`POST /api/webhooks/user-signup`\n`POST /api/webhooks/extension-signup`\n`GET /api/dashboard/overview`"
+    },
+    {
+      "id": "b200000000000006",
+      "type": "text",
+      "x": 940,
+      "y": -10,
+      "width": 300,
+      "height": 80,
+      "color": "6",
+      "text": "**Primary: Groq API (Llama-3)**\nLow-latency JSON mode"
+    },
+    {
+      "id": "b200000000000007",
+      "type": "text",
+      "x": 940,
+      "y": 90,
+      "width": 300,
+      "height": 80,
+      "color": "5",
+      "text": "**Fallback: Gemini API**\nAuto-routed on 429 / 5xx / timeout"
+    },
+    {
+      "id": "b200000000000008",
+      "type": "text",
+      "x": 940,
+      "y": 240,
+      "width": 300,
+      "height": 80,
+      "color": "1",
+      "text": "**Redis Rate Limiter**\n3 free requests/day (atomic Lua)"
+    },
+    {
+      "id": "b200000000000012",
+      "type": "text",
+      "x": 940,
+      "y": 340,
+      "width": 300,
+      "height": 90,
+      "color": "2",
+      "text": "**Firebase Cloud Firestore**\n`users`, `code_logs`, `crm_leads`\nProtected by `firestore.rules`"
+    },
+    {
+      "id": "b200000000000009",
+      "type": "text",
+      "x": 940,
+      "y": 450,
+      "width": 300,
+      "height": 70,
+      "color": "4",
+      "text": "**Supabase / PostgreSQL**\nOptional SQL backend (`001_initial_schema.sql`)"
+    },
+    {
+      "id": "b200000000000010",
+      "type": "text",
+      "x": 940,
+      "y": 540,
+      "width": 300,
+      "height": 80,
+      "color": "3",
+      "text": "**Karya Saarthi CRM**\nSource: Saarthi CodePilot + Welcome Email"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e300000000000001",
+      "fromNode": "b200000000000001",
+      "fromSide": "right",
+      "toNode": "b200000000000003",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "HTTPS + JWT"
+    },
+    {
+      "id": "e300000000000002",
+      "fromNode": "b200000000000002",
+      "fromSide": "right",
+      "toNode": "b200000000000003",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "MV3 Service Worker"
+    },
+    {
+      "id": "e300000000000010",
+      "fromNode": "b200000000000011",
+      "fromSide": "right",
+      "toNode": "b200000000000003",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "Localhost Studio"
+    },
+    {
+      "id": "e300000000000003",
+      "fromNode": "b200000000000003",
+      "fromSide": "bottom",
+      "toNode": "b200000000000004",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "Sanitised Request"
+    },
+    {
+      "id": "e300000000000004",
+      "fromNode": "b200000000000004",
+      "fromSide": "right",
+      "toNode": "b200000000000006",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "Primary AI"
+    },
+    {
+      "id": "e300000000000005",
+      "fromNode": "b200000000000006",
+      "fromSide": "bottom",
+      "toNode": "b200000000000007",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "Fallback on Error"
+    },
+    {
+      "id": "e300000000000006",
+      "fromNode": "b200000000000004",
+      "fromSide": "right",
+      "toNode": "b200000000000008",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "Check 3/day Quota"
+    },
+    {
+      "id": "e300000000000007",
+      "fromNode": "b200000000000004",
+      "fromSide": "right",
+      "toNode": "b200000000000012",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "Persist code_logs"
+    },
+    {
+      "id": "e300000000000008",
+      "fromNode": "b200000000000005",
+      "fromSide": "right",
+      "toNode": "b200000000000010",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "HMAC Signed Lead"
+    },
+    {
+      "id": "e300000000000009",
+      "fromNode": "b200000000000005",
+      "fromSide": "right",
+      "toNode": "b200000000000012",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "Atomic crm_leads"
+    }
+  ]
+}

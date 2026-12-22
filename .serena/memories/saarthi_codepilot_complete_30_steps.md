@@ -1,0 +1,8 @@
+# Saarthi CodePilot — Complete 30/30 Delivery (Phases 1–5)
+
+## Delivery Summary
+- **Phases 1–2 (`backend-api/`)**: Express + TypeScript REST API, Firebase Cloud Firestore (`FirestoreDataStore` + `firestore.rules` + `firebase.json` + `firestore.indexes.json`) & optional Supabase SQL (`001_initial_schema.sql`, `002_feedback_table.sql`), Groq Llama-3 -> Gemini fallback + optional local demo analyzer, HS256 JWT + scrypt auth, atomic Redis 3/day rate limiter, Karya Saarthi CRM webhook (`Source = "Saarthi CodePilot"`, `Interest = "Tech/Development Services"`), Helmet CSP & secret redaction.
+- **Web Studio (`web-studio/`)**: Live Navy Blue (#0B1F3A) & Teal (#14B8A6) workbench at `http://localhost:4000` + marketplace Privacy Policy at `http://localhost:4000/privacy` + in-app Feedback modal & Firebase/CRM dashboard.
+- **Phase 3 (`frontend-vscode/`)**: Full VS Code extension packaged into `dist-packages/saarthi-codepilot-0.1.0.vsix` (26 files, 28.8 KB) with real-time DiagnosticCollection, Hover Explain & Fix, CodeAction Quick Fixes, CSP Webview, Feedback, and scrubbed ExtensionTelemetry.
+- **Phase 4 (`frontend-chrome/`)**: Manifest V3 extension for Replit & GitHub Codespaces packaged into `dist-packages/saarthi-codepilot-chrome-v0.1.0.zip` (9 files, 9.2 KB) with Shadow DOM floating Ask Saarthi overlay, Monaco/CodeMirror DOM scraper, Feedback popup, PNG icons, and `STORE_LISTING.md`.
+- **Phase 5 (`docs/postman/`, `backend-api/src/services/monitoring/sentry.ts`, `feedbackRoutes.ts`)**: Postman v2.1 collection (<1.5s latency checks), JS/Python/C++ multi-language accuracy & CRM verification tests (25/25 tests passing), `@sentry/node` with `beforeSend` secret scrubbing, `POST /api/feedback` + `feedback/{feedbackId}` Firestore rules.
