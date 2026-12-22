@@ -10,6 +10,7 @@ pnpm-debug.log*
 .env.*.local
 
 # Build outputs
+.vercel/
 backend-api/dist/
 frontend-vscode/out/
 frontend-vscode/dist/
