@@ -42,6 +42,9 @@
         <span class="cmd-trigger-label">Quick Jump</span>
         <kbd class="cmd-kbd">Ctrl+K</kbd>
       </button>
+      <button type="button" class="cmd-trigger-btn" id="focus-mode-btn" aria-pressed="false" title="Toggle full-width Focus Mode (Ctrl+Shift+F)">
+        <span>Focus</span>
+      </button>
 
       <div class="appearance-wrap">
         <button type="button" class="appearance-trigger" id="appearance-btn" aria-expanded="false" aria-controls="appearance-popover">
@@ -126,11 +129,16 @@
         <!-- Left Editor Column -->
         <div class="pane editor-pane">
           <div class="editor-tabbar">
-            <div class="editor-file-tab">
+            <div class="editor-tabs-left">
               <span class="window-dots" aria-hidden="true">
                 <span class="wd-r"></span><span class="wd-y"></span><span class="wd-g"></span>
               </span>
-              <span id="editor-filename">sumOrderTotals.js</span>
+              <div class="editor-tabs-strip" id="editor-tabs-strip" role="tablist" aria-label="Open code tabs">
+                <button type="button" class="editor-tab-pill is-active" role="tab" aria-selected="true">
+                  <span id="editor-filename">sumOrderTotals.js</span>
+                </button>
+              </div>
+              <button type="button" class="tab-add-btn" id="add-tab-btn" title="New scratchpad tab" aria-label="New scratchpad tab">+</button>
             </div>
             <div class="editor-tab-actions">
               <input type="file" id="file-upload-input" class="sr-only" accept=".js,.jsx,.ts,.tsx,.py,.cpp,.cc,.h,.java,.txt" />
@@ -462,6 +470,36 @@ const html = "&lt;script&gt;alert('xss')&lt;/script&gt;";</textarea>
             <pre class="code-output compact"><code id="jwt-payload-out">{}</code></pre>
           </div>
         </div>
+      </div>
+
+      <!-- Offline Regex Tester & Live Match Highlighter -->
+      <div class="pane data-pane jwt-pane">
+        <div class="pane-header-row">
+          <div>
+            <h3>Regex Tester &amp; Match Highlighter</h3>
+            <p class="pane-subtext">Test regular expressions, flags, and capture groups live in your browser.</p>
+          </div>
+          <span class="meta-pill" id="regex-status-pill">0 matches</span>
+        </div>
+        <div class="scanner-samples">
+          <button type="button" class="btn btn-subtle btn-sm regex-preset-btn" data-regex-preset="email">Email Pattern</button>
+          <button type="button" class="btn btn-subtle btn-sm regex-preset-btn" data-regex-preset="apikey">Leaked API Key</button>
+          <button type="button" class="btn btn-subtle btn-sm regex-preset-btn" data-regex-preset="log">Log Timestamp</button>
+        </div>
+        <div class="regex-input-row">
+          <div class="regex-pattern-wrap">
+            <label for="regex-pattern-input" class="field-label">Pattern</label>
+            <input id="regex-pattern-input" type="text" class="text-input mono" value="[\w.+-]+@[\w-]+\.[\w.-]+" placeholder="Enter regex pattern..." />
+          </div>
+          <div class="regex-flags-wrap">
+            <label for="regex-flags-input" class="field-label">Flags</label>
+            <input id="regex-flags-input" type="text" class="text-input mono" value="gi" placeholder="gi" maxlength="6" />
+          </div>
+        </div>
+        <label for="regex-test-input" class="field-label">Test String</label>
+        <textarea id="regex-test-input" class="scanner-textarea jwt-textarea" spellcheck="false">Contact support@karyasaarthi.com or endergaming134@gmail.com for onboarding.</textarea>
+        <span class="scanner-output-title">Highlighted Matches</span>
+        <div class="regex-preview" id="regex-preview" aria-live="polite"></div>
       </div>
     </section>
 
@@ -814,6 +852,7 @@ const html = "&lt;script&gt;alert('xss')&lt;/script&gt;";</textarea>
         <li><span>Run JS Sandbox</span><kbd>Ctrl + Shift + R</kbd></li>
         <li><span>Run Code Optimiser</span><kbd>Ctrl + Shift + O</kbd></li>
         <li><span>Cycle Brand Theme</span><kbd>Ctrl + Shift + T</kbd></li>
+        <li><span>Toggle Focus Mode</span><kbd>Ctrl + Shift + F</kbd></li>
         <li><span>Open Shortcuts Help</span><kbd>?</kbd></li>
         <li><span>Close Open Modal / Popover</span><kbd>Esc</kbd></li>
       </ul>

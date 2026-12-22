@@ -288,6 +288,9 @@
     surfaceBtns: document.querySelectorAll('[data-surface-choice]'),
     fontSizeBtns: document.querySelectorAll('[data-font-size]'),
     editorFilename: document.getElementById('editor-filename'),
+    editorTabsStrip: document.getElementById('editor-tabs-strip'),
+    addTabBtn: document.getElementById('add-tab-btn'),
+    focusModeBtn: document.getElementById('focus-mode-btn'),
     openFileBtn: document.getElementById('open-file-btn'),
     fileUploadInput: document.getElementById('file-upload-input'),
     editorShell: document.querySelector('.editor-shell'),
@@ -318,6 +321,12 @@
     jwtInspectSessionBtn: document.getElementById('jwt-inspect-session-btn'),
     jwtSampleBtn: document.getElementById('jwt-sample-btn'),
     jwtClearBtn: document.getElementById('jwt-clear-btn'),
+    regexPatternInput: document.getElementById('regex-pattern-input'),
+    regexFlagsInput: document.getElementById('regex-flags-input'),
+    regexTestInput: document.getElementById('regex-test-input'),
+    regexPreview: document.getElementById('regex-preview'),
+    regexStatusPill: document.getElementById('regex-status-pill'),
+    regexPresetBtns: document.querySelectorAll('.regex-preset-btn'),
     complexityBadge: document.getElementById('complexity-badge'),
     editorSizeBadge: document.getElementById('editor-size-badge'),
     openShortcutsBtn: document.getElementById('open-shortcuts-btn'),
@@ -1320,12 +1329,14 @@
     }
     const reader = new FileReader();
     reader.onload = () => {
-      els.codeInput.value = String(reader.result || '');
-      els.languageSelect.value = detectLanguageFromFilename(file.name);
-      if (els.editorFilename) els.editorFilename.textContent = file.name;
-      els.errorInput.value = '';
-      renderRealtimeDiagnostics();
-      showToast(`Loaded ${file.name}`);
+      createNewTab({
+        name: file.name,
+        language: detectLanguageFromFilename(file.name),
+        code: String(reader.result || ''),
+        error: '',
+        mode: state.mode,
+      });
+      showToast(`Opened ${file.name} in new tab`);
     };
     reader.readAsText(file);
   }
@@ -1519,6 +1530,256 @@
     });
   }
 
+  // Multi-File Scratchpad Tabs (auto-saved to localStorage)
+  let editorTabs = [];
+  let activeTabId = '';
+  let tabSeq = 1;
+
+  function persistTabs() {
+    try {
+      localStorage.setItem('saarthi_tabs', JSON.stringify({ activeTabId, tabs: editorTabs }));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  function syncActiveTabFromEditor() {
+    const tab = editorTabs.find((t) => t.id === activeTabId);
+    if (!tab) return;
+    tab.code = els.codeInput.value;
+    tab.language = els.languageSelect.value;
+    tab.error = els.errorInput.value;
+    tab.mode = state.mode;
+    persistTabs();
+  }
+
+  function renderTabs() {
+    if (!els.editorTabsStrip) return;
+    els.editorTabsStrip.replaceChildren();
+    editorTabs.forEach((tab) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `editor-tab-pill${tab.id === activeTabId ? ' is-active' : ''}`;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(tab.id === activeTabId));
+
+      const label = document.createElement('span');
+      label.textContent = tab.name;
+      btn.appendChild(label);
+
+      if (editorTabs.length > 1) {
+        const closeX = document.createElement('span');
+        closeX.className = 'tab-close-x';
+        closeX.textContent = '×';
+        closeX.title = `Close ${tab.name}`;
+        closeX.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeTab(tab.id);
+        });
+        btn.appendChild(closeX);
+      }
+
+      btn.addEventListener('click', () => switchTab(tab.id));
+      els.editorTabsStrip.appendChild(btn);
+    });
+  }
+
+  function switchTab(id) {
+    const target = editorTabs.find((t) => t.id === id);
+    if (!target) return;
+    if (activeTabId && activeTabId !== id) {
+      syncActiveTabFromEditor();
+    }
+    activeTabId = target.id;
+    els.codeInput.value = target.code;
+    els.languageSelect.value = target.language;
+    els.errorInput.value = target.error || '';
+    if (target.mode) setMode(target.mode);
+    renderTabs();
+    renderRealtimeDiagnostics();
+    persistTabs();
+  }
+
+  function createNewTab(initial = null) {
+    if (editorTabs.length >= 6) {
+      showToast('Maximum 6 open tabs reached — close a tab first');
+      return;
+    }
+    syncActiveTabFromEditor();
+    const id = `tab-${Date.now()}-${tabSeq++}`;
+    const tab = initial
+      ? { id, ...initial }
+      : {
+          id,
+          name: `scratch-${editorTabs.length + 1}.js`,
+          language: 'javascript',
+          mode: 'debug',
+          error: '',
+          code: '// New scratchpad tab\nfunction greet(name) {\n  return `Hello, ${name}!`;\n}\nconsole.log(greet("Saarthi"));\n',
+        };
+    editorTabs.push(tab);
+    activeTabId = id;
+    els.codeInput.value = tab.code;
+    els.languageSelect.value = tab.language;
+    els.errorInput.value = tab.error;
+    setMode(tab.mode || 'debug');
+    renderTabs();
+    renderRealtimeDiagnostics();
+    persistTabs();
+  }
+
+  function closeTab(id) {
+    if (editorTabs.length <= 1) return;
+    const idx = editorTabs.findIndex((t) => t.id === id);
+    if (idx === -1) return;
+    editorTabs.splice(idx, 1);
+    if (activeTabId === id) {
+      const next = editorTabs[Math.max(0, idx - 1)];
+      activeTabId = '';
+      switchTab(next.id);
+    } else {
+      renderTabs();
+      persistTabs();
+    }
+  }
+
+  function initEditorTabs() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('saarthi_tabs') || 'null');
+      if (saved && Array.isArray(saved.tabs) && saved.tabs.length > 0) {
+        editorTabs = saved.tabs.slice(0, 6);
+        const match = editorTabs.find((t) => t.id === saved.activeTabId) || editorTabs[0];
+        activeTabId = match.id;
+        els.codeInput.value = match.code;
+        els.languageSelect.value = match.language || 'javascript';
+        els.errorInput.value = match.error || '';
+        setMode(match.mode || 'debug');
+        renderTabs();
+        renderRealtimeDiagnostics();
+        return;
+      }
+    } catch {
+      // Fall back to default preset tab
+    }
+    const defaultId = 'tab-default';
+    editorTabs = [
+      {
+        id: defaultId,
+        name: PRESET_FILENAMES[els.presetSelect.value] || 'sumOrderTotals.js',
+        language: els.languageSelect.value,
+        mode: state.mode,
+        error: els.errorInput.value,
+        code: els.codeInput.value,
+      },
+    ];
+    activeTabId = defaultId;
+    renderTabs();
+  }
+
+  if (els.addTabBtn) els.addTabBtn.addEventListener('click', () => createNewTab());
+  els.codeInput.addEventListener('input', syncActiveTabFromEditor);
+  els.errorInput.addEventListener('input', syncActiveTabFromEditor);
+  els.languageSelect.addEventListener('change', syncActiveTabFromEditor);
+  els.presetSelect.addEventListener('change', () => {
+    const tab = editorTabs.find((t) => t.id === activeTabId);
+    if (tab) {
+      tab.name = PRESET_FILENAMES[els.presetSelect.value] || tab.name;
+      syncActiveTabFromEditor();
+      renderTabs();
+    }
+  });
+
+  // Focus Mode (Full-Width Distraction-Free Workbench)
+  function toggleFocusMode(forceState) {
+    const next = typeof forceState === 'boolean' ? forceState : !document.body.classList.contains('is-focus-mode');
+    document.body.classList.toggle('is-focus-mode', next);
+    if (els.focusModeBtn) els.focusModeBtn.setAttribute('aria-pressed', String(next));
+    localStorage.setItem('saarthi_focus_mode', next ? '1' : '0');
+    showToast(next ? 'Focus Mode enabled (full width)' : 'Standard layout restored');
+  }
+  if (els.focusModeBtn) {
+    els.focusModeBtn.addEventListener('click', () => toggleFocusMode());
+  }
+
+  // Offline Regex Tester & Live Match Highlighter
+  const REGEX_PRESETS = {
+    email: {
+      pattern: '[\\w.+-]+@[\\w-]+\\.[\\w.-]+',
+      flags: 'gi',
+      text: 'Contact support@karyasaarthi.com or endergaming134@gmail.com for onboarding.',
+    },
+    apikey: {
+      pattern: '(gsk_[A-Za-z0-9]{12,}|AIza[0-9A-Za-z\\-_]{20,})',
+      flags: 'g',
+      text: 'GROQ=gsk_demoSecretKey1234567890\nGEMINI=AIzaSyExampleKeyValue12345678901234',
+    },
+    log: {
+      pattern: '\\[(\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2})\\]\\s+(ERROR|WARN)',
+      flags: 'g',
+      text: '[2026-12-22 10:15:02] ERROR Database timeout\n[2026-12-22 10:15:09] INFO Retried OK\n[2026-12-22 10:16:40] WARN Rate limit 90%',
+    },
+  };
+
+  function runRegexTester() {
+    if (!els.regexPatternInput || !els.regexFlagsInput || !els.regexTestInput || !els.regexPreview || !els.regexStatusPill) return;
+    const pattern = els.regexPatternInput.value;
+    const rawFlags = els.regexFlagsInput.value.replace(/[^gimsuy]/g, '');
+    const text = els.regexTestInput.value;
+
+    els.regexPreview.replaceChildren();
+    if (!pattern) {
+      els.regexStatusPill.textContent = 'Enter pattern';
+      els.regexPreview.textContent = text;
+      return;
+    }
+
+    try {
+      const flags = rawFlags.includes('g') ? rawFlags : `${rawFlags}g`;
+      const re = new RegExp(pattern, flags);
+      let lastIdx = 0;
+      let count = 0;
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        if (m[0].length === 0) {
+          re.lastIndex++;
+          continue;
+        }
+        if (m.index > lastIdx) {
+          els.regexPreview.appendChild(document.createTextNode(text.slice(lastIdx, m.index)));
+        }
+        const hit = document.createElement('span');
+        hit.className = 'regex-hit';
+        hit.textContent = m[0];
+        hit.title = m.length > 1 ? `Groups: ${m.slice(1).join(', ')}` : `Match #${count + 1}`;
+        els.regexPreview.appendChild(hit);
+        lastIdx = m.index + m[0].length;
+        count++;
+        if (count >= 100) break;
+      }
+      if (lastIdx < text.length) {
+        els.regexPreview.appendChild(document.createTextNode(text.slice(lastIdx)));
+      }
+      els.regexStatusPill.textContent = `${count} match${count === 1 ? '' : 'es'}`;
+    } catch (err) {
+      els.regexStatusPill.textContent = 'Invalid Regex';
+      els.regexPreview.textContent = err instanceof Error ? err.message : 'Invalid regular expression';
+    }
+  }
+
+  if (els.regexPatternInput) els.regexPatternInput.addEventListener('input', runRegexTester);
+  if (els.regexFlagsInput) els.regexFlagsInput.addEventListener('input', runRegexTester);
+  if (els.regexTestInput) els.regexTestInput.addEventListener('input', runRegexTester);
+  els.regexPresetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cfg = REGEX_PRESETS[btn.dataset.regexPreset];
+      if (!cfg) return;
+      els.regexPatternInput.value = cfg.pattern;
+      els.regexFlagsInput.value = cfg.flags;
+      els.regexTestInput.value = cfg.text;
+      runRegexTester();
+    });
+  });
+
   // IDE Tab / Shift+Tab indentation in code editor
   els.codeInput.addEventListener('keydown', (e) => {
     if (e.key !== 'Tab') return;
@@ -1703,8 +1964,11 @@
       { group: 'Actions', title: 'Run Explain & Fix', tag: 'Ctrl+Enter', run: () => { switchView('studio'); void runCodeAnalysis(); } },
       { group: 'Actions', title: 'Run JS Sandbox Console', tag: 'Ctrl+Shift+R', run: () => { switchView('studio'); runJsSandbox(); } },
       { group: 'Actions', title: 'Run Code Optimiser', tag: 'Ctrl+Shift+O', run: () => { switchView('studio'); setMode('optimize'); void runCodeAnalysis(); } },
+      { group: 'Actions', title: 'New Scratchpad Tab', tag: 'Editor', run: () => { switchView('studio'); createNewTab(); } },
+      { group: 'Actions', title: 'Toggle Focus Mode (Full Width)', tag: 'Ctrl+Shift+F', run: () => toggleFocusMode() },
       { group: 'Actions', title: 'Open Local Code File', tag: 'Upload', run: () => { switchView('studio'); els.openFileBtn?.click(); } },
       { group: 'Actions', title: 'Inspect JWT Token Offline', tag: 'Security', run: () => { switchView('tools'); els.jwtInput?.focus(); } },
+      { group: 'Actions', title: 'Open Regex Tester', tag: 'Security', run: () => { switchView('tools'); els.regexPatternInput?.focus(); } },
       { group: 'Actions', title: 'Toggle Frosted Glass Surface', tag: state.surface === 'glass' ? 'Glass → Crisp' : 'Crisp → Glass', run: () => applySurface(state.surface === 'glass' ? 'crisp' : 'glass', true) },
       { group: 'Actions', title: 'Format Editor Code', tag: 'Utility', run: () => els.formatCodeBtn?.click() },
       { group: 'Actions', title: 'Copy Shareable Snippet Link', tag: 'Share', run: () => void shareCurrentSnippet() },
@@ -1914,6 +2178,9 @@
       e.preventDefault();
       switchView('studio');
       runJsSandbox();
+    } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'f') {
+      e.preventDefault();
+      toggleFocusMode();
     } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'o') {
       e.preventDefault();
       setMode('optimize');
@@ -2130,8 +2397,27 @@
   applyFontSize(state.editorFontSize, false);
   if (!tryLoadSharedSnippetFromHash()) {
     loadPreset('js-offbyone');
+    initEditorTabs();
+  } else {
+    editorTabs = [
+      {
+        id: 'tab-shared',
+        name: `shared.${getFileExtension(els.languageSelect.value)}`,
+        language: els.languageSelect.value,
+        mode: state.mode,
+        error: els.errorInput.value,
+        code: els.codeInput.value,
+      },
+    ];
+    activeTabId = 'tab-shared';
+    renderTabs();
+  }
+  if (localStorage.getItem('saarthi_focus_mode') === '1') {
+    document.body.classList.add('is-focus-mode');
+    els.focusModeBtn?.setAttribute('aria-pressed', 'true');
   }
   runOfflineSecretScanner();
+  runRegexTester();
   updateAuthUI();
   void loadDashboardOverview();
   void checkApiHealth();

@@ -1743,6 +1743,133 @@ body {
   .jwt-output-grid { grid-template-columns: 1fr; }
 }
 
+/* Multi-File Scratchpad Tabs */
+.editor-tabs-left {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.editor-tabs-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.28rem;
+  overflow-x: auto;
+  min-width: 0;
+  scrollbar-width: none;
+}
+.editor-tabs-strip::-webkit-scrollbar { display: none; }
+
+.editor-tab-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.24rem 0.58rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94A3B8;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.editor-tab-pill:hover {
+  background: rgba(148, 163, 184, 0.1);
+  color: #E2E8F0;
+}
+.editor-tab-pill.is-active {
+  background: rgba(20, 184, 166, 0.14);
+  border-color: rgba(20, 184, 166, 0.38);
+  color: #F8FAFC;
+}
+.tab-close-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  line-height: 1;
+  color: #94A3B8;
+}
+.tab-close-x:hover {
+  background: rgba(248, 113, 113, 0.22);
+  color: #F87171;
+}
+.tab-add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: transparent;
+  color: #CBD5E1;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.tab-add-btn:hover {
+  border-color: var(--teal-500);
+  color: var(--mint-300);
+  background: rgba(20, 184, 166, 0.12);
+}
+
+/* Focus Mode (Full-Width Workbench) */
+body.is-focus-mode .workspace {
+  max-width: 100%;
+  padding: 0.85rem 1rem 1.25rem;
+}
+body.is-focus-mode .workbench-grid {
+  gap: 0.95rem;
+}
+body.is-focus-mode #focus-mode-btn {
+  background: var(--teal-500);
+  color: var(--accent-cta-text);
+  border-color: transparent;
+}
+
+/* Offline Regex Tester */
+.regex-input-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px;
+  gap: 0.7rem;
+  margin-bottom: 0.7rem;
+}
+.regex-pattern-wrap,
+.regex-flags-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.regex-preview {
+  margin-top: 0.4rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--code-bg);
+  color: var(--code-ink);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+  border: 1px solid var(--border-subtle);
+}
+.regex-hit {
+  background: rgba(20, 184, 166, 0.28);
+  color: #5EEAD4;
+  border-bottom: 2px solid var(--teal-500);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
 @media (max-width: 1024px) {
   .workbench-grid, .extensions-grid, .tools-grid { grid-template-columns: 1fr; }
   .metrics-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
