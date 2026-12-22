@@ -288,6 +288,9 @@
     surfaceBtns: document.querySelectorAll('[data-surface-choice]'),
     fontSizeBtns: document.querySelectorAll('[data-font-size]'),
     editorFilename: document.getElementById('editor-filename'),
+    openFileBtn: document.getElementById('open-file-btn'),
+    fileUploadInput: document.getElementById('file-upload-input'),
+    editorShell: document.querySelector('.editor-shell'),
     nextSampleBtn: document.getElementById('next-sample-btn'),
     presetSelect: document.getElementById('preset-select'),
     languageSelect: document.getElementById('language-select'),
@@ -298,6 +301,23 @@
     lineGutter: document.getElementById('line-gutter'),
     healthScoreBadge: document.getElementById('health-score-badge'),
     healthFill: document.getElementById('health-fill'),
+    metricsDrawer: document.getElementById('metrics-drawer'),
+    mCyclomatic: document.getElementById('m-cyclomatic'),
+    mFunctions: document.getElementById('m-functions'),
+    mNesting: document.getElementById('m-nesting'),
+    mComments: document.getElementById('m-comments'),
+    runSandboxBtn: document.getElementById('run-sandbox-btn'),
+    consoleDrawer: document.getElementById('console-drawer'),
+    consoleOutput: document.getElementById('console-output'),
+    consoleMeta: document.getElementById('console-meta'),
+    clearConsoleBtn: document.getElementById('clear-console-btn'),
+    jwtInput: document.getElementById('jwt-input'),
+    jwtStatusPill: document.getElementById('jwt-status-pill'),
+    jwtHeaderOut: document.getElementById('jwt-header-out'),
+    jwtPayloadOut: document.getElementById('jwt-payload-out'),
+    jwtInspectSessionBtn: document.getElementById('jwt-inspect-session-btn'),
+    jwtSampleBtn: document.getElementById('jwt-sample-btn'),
+    jwtClearBtn: document.getElementById('jwt-clear-btn'),
     complexityBadge: document.getElementById('complexity-badge'),
     editorSizeBadge: document.getElementById('editor-size-badge'),
     openShortcutsBtn: document.getElementById('open-shortcuts-btn'),
@@ -499,11 +519,30 @@
 
     els.healthScoreBadge.textContent = `Health: ${score}/100`;
     const healthClass = score >= 85 ? '' : score >= 60 ? ' is-mid' : ' is-low';
-    els.healthScoreBadge.className = `health-score-badge${healthClass}`;
+    els.healthScoreBadge.className = `health-score-badge health-toggle-btn${healthClass}`;
     if (els.healthFill) {
       els.healthFill.style.width = `${score}%`;
       els.healthFill.className = `health-fill${healthClass}`;
     }
+
+    // Update detailed code quality metrics
+    const branchMatches = code.match(/\b(if|else if|for|while|case|catch)\b|&&|\|\||\?/g) || [];
+    const fnMatches = code.match(/\b(function|def)\s+\w+|=>\s*\{|\b(public|private|static)\s+[\w<>[\]]+\s+\w+\s*\(/g) || [];
+    const linesArr = code.split('\n');
+    const commentLines = linesArr.filter((l) => /^\s*(\/\/|#|\/\*|\*)/.test(l)).length;
+    let depth = 0;
+    let maxDepth = 0;
+    for (const ch of code) {
+      if (ch === '{') { depth++; if (depth > maxDepth) maxDepth = depth; }
+      else if (ch === '}') { depth = Math.max(0, depth - 1); }
+    }
+    if (maxDepth === 0) {
+      maxDepth = linesArr.reduce((acc, l) => Math.max(acc, Math.floor((l.match(/^\s*/)?.[0].length || 0) / 4)), 0);
+    }
+    if (els.mCyclomatic) els.mCyclomatic.textContent = String(1 + branchMatches.length);
+    if (els.mFunctions) els.mFunctions.textContent = String(fnMatches.length);
+    if (els.mNesting) els.mNesting.textContent = String(maxDepth);
+    if (els.mComments) els.mComments.textContent = `${Math.round((commentLines / Math.max(1, linesArr.length)) * 100)}%`;
 
     if (els.codeHighlight && window.SaarthiHighlighter) {
       els.codeHighlight.innerHTML = window.SaarthiHighlighter.renderHighlightedCode(code, issues);
@@ -1255,6 +1294,231 @@
     els.shareSnippetBtn.addEventListener('click', () => void shareCurrentSnippet());
   }
 
+  // Toggle detailed code quality metrics drawer
+  if (els.healthScoreBadge && els.metricsDrawer) {
+    els.healthScoreBadge.addEventListener('click', () => {
+      const hidden = els.metricsDrawer.classList.toggle('is-hidden');
+      els.healthScoreBadge.setAttribute('aria-expanded', String(!hidden));
+    });
+  }
+
+  // Open local code file & Drag-and-Drop onto editor
+  function detectLanguageFromFilename(filename) {
+    const lower = String(filename || '').toLowerCase();
+    if (lower.endsWith('.ts') || lower.endsWith('.tsx')) return 'typescript';
+    if (lower.endsWith('.py')) return 'python';
+    if (lower.endsWith('.cpp') || lower.endsWith('.cc') || lower.endsWith('.h')) return 'cpp';
+    if (lower.endsWith('.java')) return 'java';
+    return 'javascript';
+  }
+
+  function loadLocalCodeFile(file) {
+    if (!file) return;
+    if (file.size > 200 * 1024) {
+      showToast('File too large (max 200 KB)');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      els.codeInput.value = String(reader.result || '');
+      els.languageSelect.value = detectLanguageFromFilename(file.name);
+      if (els.editorFilename) els.editorFilename.textContent = file.name;
+      els.errorInput.value = '';
+      renderRealtimeDiagnostics();
+      showToast(`Loaded ${file.name}`);
+    };
+    reader.readAsText(file);
+  }
+
+  if (els.openFileBtn && els.fileUploadInput) {
+    els.openFileBtn.addEventListener('click', () => els.fileUploadInput.click());
+    els.fileUploadInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file) loadLocalCodeFile(file);
+      els.fileUploadInput.value = '';
+    });
+  }
+
+  if (els.editorShell) {
+    els.editorShell.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      els.editorShell.classList.add('is-dragover');
+    });
+    els.editorShell.addEventListener('dragleave', () => {
+      els.editorShell.classList.remove('is-dragover');
+    });
+    els.editorShell.addEventListener('drop', (e) => {
+      e.preventDefault();
+      els.editorShell.classList.remove('is-dragover');
+      const file = e.dataTransfer?.files?.[0];
+      if (file) loadLocalCodeFile(file);
+    });
+  }
+
+  // Isolated JS Sandbox Runner (Web Worker with 1500ms timeout)
+  let activeSandboxWorker = null;
+  function appendConsoleLine(text, variant = '') {
+    if (!els.consoleOutput) return;
+    const div = document.createElement('div');
+    div.className = `console-line${variant ? ' ' + variant : ''}`;
+    div.textContent = text;
+    els.consoleOutput.appendChild(div);
+  }
+
+  function runJsSandbox() {
+    if (!els.consoleDrawer || !els.consoleOutput) return;
+    const lang = els.languageSelect.value;
+    els.consoleDrawer.classList.remove('is-hidden');
+    els.consoleOutput.replaceChildren();
+
+    if (lang !== 'javascript') {
+      if (els.consoleMeta) els.consoleMeta.textContent = `Sandbox supports JS · Use Explain & Fix for ${lang}`;
+      appendConsoleLine(`Browser sandbox executes JavaScript directly. Click "Explain & Fix" for AI debugging of ${lang}.`, 'is-muted');
+      return;
+    }
+
+    if (activeSandboxWorker) {
+      activeSandboxWorker.terminate();
+      activeSandboxWorker = null;
+    }
+
+    if (els.consoleMeta) els.consoleMeta.textContent = 'Running in isolated worker…';
+    const worker = new Worker('/sandbox-worker.js');
+    activeSandboxWorker = worker;
+
+    const killTimer = setTimeout(() => {
+      worker.terminate();
+      activeSandboxWorker = null;
+      if (els.consoleMeta) els.consoleMeta.textContent = 'Timed out (1500 ms)';
+      appendConsoleLine('Execution terminated: exceeded 1500ms safety timeout (possible infinite loop).', 'is-error');
+      els.errorInput.value = 'TimeoutError: Possible infinite loop (>1500ms)';
+    }, 1500);
+
+    worker.onmessage = (event) => {
+      clearTimeout(killTimer);
+      worker.terminate();
+      activeSandboxWorker = null;
+      const { ok, logs = [], error, durationMs } = event.data || {};
+      if (els.consoleMeta) {
+        els.consoleMeta.textContent = ok ? `Completed in ${durationMs} ms` : `Runtime Error · ${durationMs} ms`;
+      }
+      logs.forEach((entry) => {
+        appendConsoleLine(entry.text, entry.level === 'warn' ? 'is-warn' : entry.level === 'error' ? 'is-error' : '');
+      });
+      if (!ok && error) {
+        appendConsoleLine(`✖ ${error}`, 'is-error');
+        els.errorInput.value = error;
+        showToast('Runtime error captured into Terminal Error input');
+      } else if (logs.length === 0) {
+        appendConsoleLine('(Executed cleanly with no console output)', 'is-muted');
+      }
+    };
+
+    worker.onerror = (err) => {
+      clearTimeout(killTimer);
+      worker.terminate();
+      activeSandboxWorker = null;
+      if (els.consoleMeta) els.consoleMeta.textContent = 'Worker error';
+      appendConsoleLine(`✖ ${err.message || 'Sandbox execution error'}`, 'is-error');
+    };
+
+    worker.postMessage({ code: els.codeInput.value });
+  }
+
+  if (els.runSandboxBtn) els.runSandboxBtn.addEventListener('click', runJsSandbox);
+  if (els.clearConsoleBtn) {
+    els.clearConsoleBtn.addEventListener('click', () => {
+      els.consoleOutput?.replaceChildren();
+      els.consoleDrawer?.classList.add('is-hidden');
+    });
+  }
+
+  // Offline JWT Token Decoder & Inspector
+  function decodeBase64UrlJson(part) {
+    const pad = part.length % 4 === 0 ? '' : '='.repeat(4 - (part.length % 4));
+    const b64 = part.replace(/-/g, '+').replace(/_/g, '/') + pad;
+    const binary = atob(b64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  function decodeJwtInput() {
+    if (!els.jwtInput || !els.jwtHeaderOut || !els.jwtPayloadOut || !els.jwtStatusPill) return;
+    const raw = els.jwtInput.value.trim().replace(/^Bearer\s+/i, '');
+    if (!raw) {
+      els.jwtHeaderOut.textContent = '{}';
+      els.jwtPayloadOut.textContent = '{}';
+      els.jwtStatusPill.textContent = 'Paste a JWT';
+      return;
+    }
+    const parts = raw.split('.');
+    if (parts.length < 2) {
+      els.jwtStatusPill.textContent = 'Invalid JWT format';
+      els.jwtHeaderOut.textContent = 'Expected header.payload.signature';
+      els.jwtPayloadOut.textContent = '{}';
+      return;
+    }
+    try {
+      const header = decodeBase64UrlJson(parts[0]);
+      const payload = decodeBase64UrlJson(parts[1]);
+      els.jwtHeaderOut.textContent = JSON.stringify(header, null, 2);
+      els.jwtPayloadOut.textContent = JSON.stringify(payload, null, 2);
+      if (typeof payload.exp === 'number') {
+        const diffSec = payload.exp - Math.floor(Date.now() / 1000);
+        if (diffSec <= 0) {
+          els.jwtStatusPill.textContent = 'Expired JWT';
+        } else {
+          const hrs = Math.floor(diffSec / 3600);
+          els.jwtStatusPill.textContent = hrs >= 24 ? `Valid · ${Math.floor(hrs / 24)}d left` : `Valid · ${hrs}h left`;
+        }
+      } else {
+        els.jwtStatusPill.textContent = `Decoded (${header.alg || 'JWT'})`;
+      }
+    } catch {
+      els.jwtStatusPill.textContent = 'Malformed Base64URL';
+      els.jwtHeaderOut.textContent = 'Unable to decode token';
+      els.jwtPayloadOut.textContent = '{}';
+    }
+  }
+
+  if (els.jwtInput) {
+    els.jwtInput.addEventListener('input', decodeJwtInput);
+  }
+  if (els.jwtInspectSessionBtn) {
+    els.jwtInspectSessionBtn.addEventListener('click', () => {
+      if (!state.token) {
+        showToast('Sign in with Karya Saarthi first to inspect your live session JWT');
+        return;
+      }
+      els.jwtInput.value = state.token;
+      decodeJwtInput();
+      showToast('Loaded your active Saarthi session JWT');
+    });
+  }
+  if (els.jwtSampleBtn) {
+    els.jwtSampleBtn.addEventListener('click', () => {
+      const h = encodeSharePayload({ alg: 'HS256', typ: 'JWT' });
+      const p = encodeSharePayload({
+        sub: 'usr_saarthi_demo',
+        name: 'Endenko',
+        email: 'endergaming134@gmail.com',
+        plan: 'pro',
+        iss: 'saarthi-codepilot-api',
+        iat: Math.floor(Date.now() / 1000),
+        exp: Math.floor(Date.now() / 1000) + 7 * 86400,
+      });
+      els.jwtInput.value = `${h}.${p}.demo_signature_not_verified_offline`;
+      decodeJwtInput();
+    });
+  }
+  if (els.jwtClearBtn) {
+    els.jwtClearBtn.addEventListener('click', () => {
+      els.jwtInput.value = '';
+      decodeJwtInput();
+    });
+  }
+
   // IDE Tab / Shift+Tab indentation in code editor
   els.codeInput.addEventListener('keydown', (e) => {
     if (e.key !== 'Tab') return;
@@ -1437,7 +1701,10 @@
   function buildCommandItems() {
     const items = [
       { group: 'Actions', title: 'Run Explain & Fix', tag: 'Ctrl+Enter', run: () => { switchView('studio'); void runCodeAnalysis(); } },
+      { group: 'Actions', title: 'Run JS Sandbox Console', tag: 'Ctrl+Shift+R', run: () => { switchView('studio'); runJsSandbox(); } },
       { group: 'Actions', title: 'Run Code Optimiser', tag: 'Ctrl+Shift+O', run: () => { switchView('studio'); setMode('optimize'); void runCodeAnalysis(); } },
+      { group: 'Actions', title: 'Open Local Code File', tag: 'Upload', run: () => { switchView('studio'); els.openFileBtn?.click(); } },
+      { group: 'Actions', title: 'Inspect JWT Token Offline', tag: 'Security', run: () => { switchView('tools'); els.jwtInput?.focus(); } },
       { group: 'Actions', title: 'Toggle Frosted Glass Surface', tag: state.surface === 'glass' ? 'Glass → Crisp' : 'Crisp → Glass', run: () => applySurface(state.surface === 'glass' ? 'crisp' : 'glass', true) },
       { group: 'Actions', title: 'Format Editor Code', tag: 'Utility', run: () => els.formatCodeBtn?.click() },
       { group: 'Actions', title: 'Copy Shareable Snippet Link', tag: 'Share', run: () => void shareCurrentSnippet() },
@@ -1643,6 +1910,10 @@
     } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 't') {
       e.preventDefault();
       cycleTheme();
+    } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'r') {
+      e.preventDefault();
+      switchView('studio');
+      runJsSandbox();
     } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'o') {
       e.preventDefault();
       setMode('optimize');

@@ -132,7 +132,11 @@
               </span>
               <span id="editor-filename">sumOrderTotals.js</span>
             </div>
-            <button type="button" class="btn btn-subtle btn-sm" id="next-sample-btn">Next Sample</button>
+            <div class="editor-tab-actions">
+              <input type="file" id="file-upload-input" class="sr-only" accept=".js,.jsx,.ts,.tsx,.py,.cpp,.cc,.h,.java,.txt" />
+              <button type="button" class="btn btn-subtle btn-sm" id="open-file-btn" title="Open local code file or drag &amp; drop into editor">Open File</button>
+              <button type="button" class="btn btn-subtle btn-sm" id="next-sample-btn">Next Sample</button>
+            </div>
           </div>
 
           <div class="pane-toolbar">
@@ -200,18 +204,40 @@
           <div class="health-bar">
             <div class="health-metrics">
               <span class="health-meter">
-                <span class="health-score-badge" id="health-score-badge">Health: 100/100</span>
+                <button type="button" class="health-score-badge health-toggle-btn" id="health-score-badge" aria-expanded="false" aria-controls="metrics-drawer" title="Click for detailed code quality metrics">Health: 100/100</button>
                 <span class="health-track" aria-hidden="true"><span class="health-fill" id="health-fill"></span></span>
               </span>
               <span id="complexity-badge">Complexity: O(n)</span>
               <span id="editor-size-badge">0 lines · 0 chars</span>
             </div>
             <div class="editor-quick-actions">
+              <button type="button" class="btn btn-subtle btn-sm" id="run-sandbox-btn" title="Run JavaScript in isolated Web Worker (Ctrl+Shift+R)">▶ Run JS</button>
               <button type="button" class="btn btn-subtle btn-sm" id="format-code-btn">Format</button>
               <button type="button" class="btn btn-subtle btn-sm" id="reset-preset-btn">Reset</button>
               <button type="button" class="btn btn-subtle btn-sm" id="share-snippet-btn">Share Link</button>
               <button type="button" class="btn btn-subtle btn-sm" id="download-code-btn">Download</button>
             </div>
+          </div>
+
+          <!-- Collapsible Code Quality Metrics Breakdown -->
+          <div class="metrics-drawer is-hidden" id="metrics-drawer" aria-label="Detailed code quality metrics">
+            <div class="metric-chip"><span>Cyclomatic</span><strong id="m-cyclomatic">1</strong></div>
+            <div class="metric-chip"><span>Functions</span><strong id="m-functions">0</strong></div>
+            <div class="metric-chip"><span>Max Nesting</span><strong id="m-nesting">0</strong></div>
+            <div class="metric-chip"><span>Comments</span><strong id="m-comments">0%</strong></div>
+            <div class="metric-chip"><span>Drop Zone</span><strong>Drag &amp; drop file</strong></div>
+          </div>
+
+          <!-- Live JS Sandbox Console Drawer -->
+          <div class="console-drawer is-hidden" id="console-drawer" aria-live="polite">
+            <div class="console-head">
+              <div class="console-head-left">
+                <span class="diagnostics-title">JS Sandbox Console</span>
+                <span class="console-meta" id="console-meta">Isolated Worker · 1500ms timeout</span>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="clear-console-btn">Clear</button>
+            </div>
+            <div class="console-output" id="console-output"></div>
           </div>
 
           <!-- Real-time Inline Diagnostics Bar -->
@@ -406,6 +432,34 @@ const html = "&lt;script&gt;alert('xss')&lt;/script&gt;";</textarea>
               <button type="button" class="btn btn-subtle btn-sm copy-cmd-btn" data-copy-cmd="npm run verify">Copy</button>
             </div>
             <pre class="command-snippet">$ npm run verify</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Offline JWT Token Inspector (Step 5 Auth Debugger) -->
+      <div class="pane data-pane jwt-pane">
+        <div class="pane-header-row">
+          <div>
+            <h3>JWT Token Decoder &amp; Session Inspector</h3>
+            <p class="pane-subtext">Decode any JWT header, payload, and expiration offline in your browser (never sent over the network).</p>
+          </div>
+          <span class="meta-pill" id="jwt-status-pill">Paste a JWT</span>
+        </div>
+        <div class="scanner-samples">
+          <button type="button" class="btn btn-subtle btn-sm" id="jwt-inspect-session-btn">Inspect My Session JWT</button>
+          <button type="button" class="btn btn-subtle btn-sm" id="jwt-sample-btn">Load Sample Saarthi JWT</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="jwt-clear-btn">Clear</button>
+        </div>
+        <label for="jwt-input" class="field-label">Encoded JWT (header.payload.signature)</label>
+        <textarea id="jwt-input" class="scanner-textarea jwt-textarea" spellcheck="false" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."></textarea>
+        <div class="jwt-output-grid">
+          <div>
+            <span class="scanner-output-title">Decoded Header</span>
+            <pre class="code-output compact"><code id="jwt-header-out">{}</code></pre>
+          </div>
+          <div>
+            <span class="scanner-output-title">Decoded Payload</span>
+            <pre class="code-output compact"><code id="jwt-payload-out">{}</code></pre>
           </div>
         </div>
       </div>
@@ -757,6 +811,7 @@ const html = "&lt;script&gt;alert('xss')&lt;/script&gt;";</textarea>
       <ul class="shortcut-list">
         <li><span>Open Command Palette</span><kbd>Ctrl + K</kbd></li>
         <li><span>Run Explain &amp; Fix</span><kbd>Ctrl + Enter</kbd></li>
+        <li><span>Run JS Sandbox</span><kbd>Ctrl + Shift + R</kbd></li>
         <li><span>Run Code Optimiser</span><kbd>Ctrl + Shift + O</kbd></li>
         <li><span>Cycle Brand Theme</span><kbd>Ctrl + Shift + T</kbd></li>
         <li><span>Open Shortcuts Help</span><kbd>?</kbd></li>

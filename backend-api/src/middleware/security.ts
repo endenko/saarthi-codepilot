@@ -32,6 +32,7 @@ export function applySecurityMiddleware(app: Express, config: AppConfig): void {
         directives: {
           defaultSrc: ["'self'"],
           scriptSrc: ["'self'"],
+          workerSrc: ["'self'"],
           styleSrc: ["'self'", 'https://fonts.googleapis.com'],
           fontSrc: ["'self'", 'https://fonts.gstatic.com'],
           imgSrc: ["'self'", 'data:'],
@@ -42,6 +43,12 @@ export function applySecurityMiddleware(app: Express, config: AppConfig): void {
       crossOriginResourcePolicy: { policy: 'cross-origin' },
     })
   );
+
+  // Scoped CSP for isolated JS sandbox worker (no network/DOM, allows Function execution)
+  app.use('/sandbox-worker.js', (_req, res, next) => {
+    res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self' 'unsafe-eval'");
+    next();
+  });
 
   app.use(
     cors({

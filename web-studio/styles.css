@@ -1663,6 +1663,86 @@ body {
 .privacy-lead { margin-bottom: 1.5rem; }
 .privacy-list { margin-bottom: 1rem; color: var(--ink-300); }
 
+/* Editor Tab Actions, Drag-Drop, Metrics Drawer & Live JS Console */
+.editor-tab-actions { display: inline-flex; align-items: center; gap: 0.4rem; }
+.editor-shell.is-dragover {
+  box-shadow: inset 0 0 0 2px var(--teal-500);
+  background: color-mix(in srgb, var(--code-bg) 88%, var(--teal-500));
+}
+.health-toggle-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+.health-toggle-btn:hover { text-decoration: underline; }
+
+.metrics-drawer {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.65rem 0.95rem;
+  background: var(--navy-950);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.metric-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: 6px;
+  background: var(--navy-900);
+  border: 1px solid var(--border-subtle);
+}
+.metric-chip span { font-size: 0.7rem; color: var(--ink-400); }
+.metric-chip strong { font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink-100); font-variant-numeric: tabular-nums; }
+
+.console-drawer {
+  background: var(--code-bg);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0.65rem 0.95rem;
+}
+.console-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+.console-head-left { display: inline-flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.console-meta { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-400); font-variant-numeric: tabular-nums; }
+.console-output {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  max-height: 150px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.console-line { padding: 0.2rem 0.45rem; border-radius: 4px; white-space: pre-wrap; word-break: break-word; color: var(--code-ink); }
+.console-line.is-warn { background: var(--opt-bg); color: var(--opt-amber); }
+.console-line.is-error { background: var(--err-bg); color: var(--err-red); }
+.console-line.is-muted { color: var(--ink-400); font-style: italic; }
+
+/* Offline JWT Inspector */
+.jwt-pane { margin-top: 1.35rem; }
+.jwt-textarea { min-height: 76px; }
+.jwt-output-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-top: 0.85rem;
+}
+
+@media (max-width: 768px) {
+  .metrics-drawer { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jwt-output-grid { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 1024px) {
   .workbench-grid, .extensions-grid, .tools-grid { grid-template-columns: 1fr; }
   .metrics-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
